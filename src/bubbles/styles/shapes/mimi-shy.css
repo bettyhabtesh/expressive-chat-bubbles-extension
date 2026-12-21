@@ -1,0 +1,153 @@
+/**
+ * Mimi Shy — a soft lilac cloud with a stitched inner ring, paw print,
+ * sparkles and a curved tail. Mimi hugs the upper-left rim.
+ */
+.ecb-ext-frame {
+  --ecb-frame-pad-top: clamp(14px, calc(var(--ecb-cw, 160px) * 0.08), 22px);
+  --ecb-frame-pad-right: clamp(18px, calc(var(--ecb-cw, 160px) * 0.1), 28px);
+  /* Reserve room for the character sitting at the bottom-left. */
+  --ecb-frame-pad-bottom: clamp(28px, calc(var(--ecb-cw, 160px) * 0.18), 40px);
+  --ecb-frame-pad-left: clamp(24px, calc(var(--ecb-cw, 160px) * 0.14), 36px);
+  --ecb-ms-tail-border: #8a5cb8;
+}
+
+.ecb-ext-surface {
+  --ecb-inset-top: 10px;
+  --ecb-inset-right: 10px;
+  --ecb-inset-bottom: 10px;
+  /*
+   * Keep text clear of the mascot. The character is absolutely positioned and
+   * can intrude into the surface on narrow widths, so reserve a responsive
+   * text gutter that scales with the bubble.
+   */
+  --ecb-inset-left: clamp(72px, calc(var(--ecb-cw, 160px) * 0.42), 98px);
+  min-height: 112px;
+
+  border-radius: 68px 82px 50px 62px / 58px 50px 70px 56px;
+  background-image:
+    radial-gradient(circle at 80% 5%, rgba(255, 255, 255, 0.54), transparent 32%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, transparent 46%),
+    var(--ecb-bg-image);
+  text-align: left;
+}
+
+.ecb-ext-content {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+/* Stitched inner ring — softer than a plain outline. */
+.ecb-ext-surface::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.72);
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* A trail of tiny pastel sparkles above the message, on the text side. */
+.ecb-ext-surface::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: calc(var(--ecb-inset-left) + 2px);
+  width: 44px;
+  height: 12px;
+  background:
+    radial-gradient(circle at 3px 7px, rgba(255, 255, 255, 0.95) 2px, transparent 2.6px),
+    radial-gradient(circle at 14px 3px, rgba(255, 255, 255, 0.8) 1.5px, transparent 2.1px),
+    radial-gradient(circle at 27px 8px, rgba(255, 240, 251, 0.82) 2.2px, transparent 2.8px),
+    radial-gradient(circle at 39px 4px, rgba(255, 255, 255, 0.7) 1.4px, transparent 2px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* A tiny paw print near the character on the lower rim. */
+.ecb-ext-frame::before {
+  content: "";
+  position: absolute;
+  bottom: calc(var(--ecb-frame-pad-bottom) + 8px);
+  left: calc(var(--ecb-frame-pad-left) + 18px);
+  width: 20px;
+  height: 18px;
+  background:
+    radial-gradient(circle at 50% 68%, #fff 4.3px, transparent 4.9px),
+    radial-gradient(circle at 17% 37%, #fff 2.1px, transparent 2.7px),
+    radial-gradient(circle at 39% 17%, #fff 2.1px, transparent 2.7px),
+    radial-gradient(circle at 63% 17%, #fff 2.1px, transparent 2.7px),
+    radial-gradient(circle at 85% 37%, #fff 2.1px, transparent 2.7px);
+  filter: drop-shadow(0 1px 1px rgba(74, 42, 99, 0.28));
+  pointer-events: none;
+  z-index: 3;
+}
+
+.ecb-ext-frame::after {
+  content: "";
+  position: absolute;
+  bottom: calc(var(--ecb-frame-pad-bottom) - 14px);
+  right: calc(var(--ecb-frame-pad-right) + 24px);
+  width: 30px;
+  height: 26px;
+  background: var(--ecb-bg);
+  background-image: var(--ecb-bg-image);
+  border: 3px solid var(--ecb-ms-tail-border);
+  border-radius: 0 70% 60% 60%;
+  transform: rotate(-18deg) scaleX(-1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/*
+ * Mimi stays on the left for both sides. Keep the same left gutter and only
+ * nudge the tail so it still reads naturally on the outgoing bubble.
+ */
+.ecb-ext-root[data-ecb-side="outgoing"] .ecb-ext-frame {
+  --ecb-frame-pad-right: clamp(18px, calc(var(--ecb-cw, 160px) * 0.1), 28px);
+  --ecb-frame-pad-left: clamp(24px, calc(var(--ecb-cw, 160px) * 0.14), 36px);
+}
+
+.ecb-ext-root[data-ecb-side="outgoing"] .ecb-ext-surface {
+  --ecb-inset-left: clamp(72px, calc(var(--ecb-cw, 160px) * 0.42), 98px);
+  --ecb-inset-right: 10px;
+  border-radius: 82px 68px 62px 50px / 50px 58px 56px 70px;
+}
+
+.ecb-ext-root[data-ecb-side="outgoing"] .ecb-ext-frame::after {
+  right: calc(var(--ecb-frame-pad-right) + 18px);
+}
+
+.ecb-ext-root[data-ecb-animated="true"] .ecb-ms-character {
+  animation: ecb-ms-float 4.8s ease-in-out infinite;
+}
+
+.ecb-ext-root[data-ecb-animated="true"] .ecb-ext-frame::before {
+  animation: ecb-ms-paw 3.6s ease-in-out infinite;
+}
+
+@keyframes ecb-ms-float {
+  0%,
+  100% {
+    transform: translateY(1px) rotate(1deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(-1deg);
+  }
+}
+
+@keyframes ecb-ms-paw {
+  0%,
+  100% {
+    opacity: 0.62;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ecb-ext-root[data-ecb-animated="true"] .ecb-ms-character,
+  .ecb-ext-root[data-ecb-animated="true"] .ecb-ext-frame::before {
+    animation: none;
+  }
+}

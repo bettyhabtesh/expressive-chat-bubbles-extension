@@ -1,0 +1,18 @@
+/**
+ * Pox — fox face frame. Overflow pads shrink with the ears/muzzle.
+ */
+.ecb-ext-frame {
+  --ecb-frame-pad-top: clamp(16px, calc(var(--ecb-cw, 160px) * 0.16), 28px);
+  --ecb-frame-pad-bottom: clamp(12px, calc(var(--ecb-cw, 160px) * 0.12), 20px);
+  --ecb-frame-pad-left: clamp(8px, calc(var(--ecb-cw, 160px) * 0.09), 14px);
+  --ecb-frame-pad-right: clamp(8px, calc(var(--ecb-cw, 160px) * 0.09), 14px);
+}
+
+.ecb-ext-surface {
+  --ecb-inset-top: 2px;
+  --ecb-inset-bottom: clamp(4px, calc(var(--ecb-cw, 160px) * 0.05), 8px);
+  --ecb-inset-left: clamp(2px, calc(var(--ecb-cw, 160px) * 0.025), 4px);
+  --ecb-inset-right: clamp(2px, calc(var(--ecb-cw, 160px) * 0.025), 4px);
+  border-radius: 12px;
+  text-align: center;
+}

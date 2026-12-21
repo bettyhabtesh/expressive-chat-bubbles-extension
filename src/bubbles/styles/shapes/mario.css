@@ -1,0 +1,101 @@
+/**
+ * Mario — a soft sky-blue bubble held by a separate head and two hands.
+ * The head is masked by the top band; the hands stay in the front layer and
+ * keep their own left/right sides in both incoming and outgoing layouts.
+ */
+.ecb-ext-frame {
+  --ecb-frame-pad-top: clamp(70px, calc(var(--ecb-cw, 160px) * 0.38), 84px);
+  --ecb-frame-pad-right: clamp(28px, calc(var(--ecb-cw, 160px) * 0.16), 44px);
+  --ecb-frame-pad-bottom: 16px;
+  --ecb-frame-pad-left: clamp(28px, calc(var(--ecb-cw, 160px) * 0.16), 44px);
+  --ecb-mario-tail-border: #fff4d6;
+}
+
+.ecb-ext-surface {
+  --ecb-inset-top: clamp(28px, calc(var(--ecb-cw, 160px) * 0.16), 36px);
+  --ecb-inset-right: clamp(22px, calc(var(--ecb-cw, 160px) * 0.13), 34px);
+  --ecb-inset-bottom: 2px;
+  --ecb-inset-left: clamp(22px, calc(var(--ecb-cw, 160px) * 0.13), 34px);
+
+  border-radius: 38px 46px 34px 42px / 42px 36px 46px 34px;
+  background-image:
+    radial-gradient(ellipse at 50% -12%, rgba(255, 255, 255, 0.72), transparent 56%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, transparent 46%),
+    var(--ecb-bg-image);
+  text-align: left;
+}
+
+.ecb-ext-content {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+/* Bubble-coloured cap in front of the head, with a continuous top border. */
+.ecb-ext-surface::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: calc(-1 * var(--ecb-border-width));
+  left: calc(-1 * var(--ecb-border-width));
+  right: calc(-1 * var(--ecb-border-width));
+  height: calc(var(--ecb-inset-top) + var(--ecb-border-width) + 2px);
+  background: var(--ecb-bg);
+  background-image:
+    radial-gradient(ellipse at 50% -35%, rgba(255, 255, 255, 0.78), transparent 64%),
+    linear-gradient(180deg, #e8f9ff 0%, #b8e8ff 100%);
+  border: var(--ecb-border-width) solid var(--ecb-border-color);
+  border-bottom: 0;
+  border-radius: inherit;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  box-shadow: 0 7px 10px -9px rgba(22, 74, 105, 0.5);
+  pointer-events: none;
+}
+
+.ecb-mario-hand {
+  filter: drop-shadow(0 3px 4px rgba(22, 74, 105, 0.24));
+}
+
+/* Soft organic tail, tucked behind the bubble. */
+.ecb-ext-frame::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  bottom: calc(var(--ecb-frame-pad-bottom) - 15px);
+  left: calc(var(--ecb-frame-pad-left) + 26px);
+  width: 28px;
+  height: 24px;
+  background: var(--ecb-bg);
+  background-image: var(--ecb-bg-image);
+  border: var(--ecb-border-width) solid var(--ecb-mario-tail-border);
+  border-radius: 0 70% 60% 60%;
+  transform: rotate(14deg);
+  pointer-events: none;
+}
+
+.ecb-ext-root[data-ecb-side="outgoing"] .ecb-ext-frame::after {
+  left: auto;
+  right: calc(var(--ecb-frame-pad-right) + 26px);
+  transform: rotate(-14deg) scaleX(-1);
+}
+
+.ecb-ext-root[data-ecb-animated="true"] .ecb-mario-head {
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 5px 5px rgba(22, 74, 105, 0.2));
+  animation: ecb-mario-peek 4.6s ease-in-out infinite;
+}
+
+@keyframes ecb-mario-peek {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0) rotate(-0.4deg);
+  }
+  50% {
+    transform: translateX(-50%) translateY(-2px) rotate(0.4deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ecb-ext-root[data-ecb-animated="true"] .ecb-mario-head {
+    animation: none;
+  }
+}

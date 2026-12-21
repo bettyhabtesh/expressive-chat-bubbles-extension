@@ -1,0 +1,161 @@
+.ecb-ext-root {
+  --ecb-bg: #f0f0f0;
+  --ecb-color: #1a1a1a;
+  --ecb-border: none;
+  --ecb-border-width: 0;
+  --ecb-border-color: transparent;
+  --ecb-border-style: solid;
+  --ecb-radius: 20px;
+  --ecb-pad-top: 12px;
+  --ecb-pad-right: 18px;
+  --ecb-pad-bottom: 12px;
+  --ecb-pad-left: 18px;
+  --ecb-shadow: none;
+  --ecb-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ecb-font-size: 15px;
+  --ecb-font-weight: 500;
+  --ecb-line-height: 1.4;
+  --ecb-letter-spacing: 0;
+  --ecb-max-width: 320px;
+  --ecb-min-width: 0px;
+  --ecb-min-height: 0px;
+  --ecb-bg-image: none;
+  --ecb-bg-size: cover;
+  --ecb-bg-position: center;
+  --ecb-bg-repeat: no-repeat;
+  /* Reserved room inside the surface so decorations never cover text */
+  --ecb-inset-top: 0px;
+  --ecb-inset-right: 0px;
+  --ecb-inset-bottom: 0px;
+  --ecb-inset-left: 0px;
+  /* Overflow room outside the surface for decorations that stick out */
+  --ecb-frame-pad-top: 0px;
+  --ecb-frame-pad-right: 0px;
+  --ecb-frame-pad-bottom: 0px;
+  --ecb-frame-pad-left: 0px;
+  /* Measured bubble surface size — drives decoration/inset scaling */
+  --ecb-cw: 160px;
+  --ecb-ch: 48px;
+
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.ecb-ext-root[data-ecb-side="incoming"] {
+  align-self: flex-start;
+}
+
+.ecb-ext-root[data-ecb-side="outgoing"] {
+  align-self: flex-end;
+}
+
+.ecb-ext-root[data-ecb-side="outgoing"] .ecb-ext-frame {
+  margin-left: auto;
+}
+
+.ecb-ext-frame {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: var(--ecb-frame-pad-top) var(--ecb-frame-pad-right)
+    var(--ecb-frame-pad-bottom) var(--ecb-frame-pad-left);
+}
+
+.ecb-ext-surface {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: fit-content;
+  max-width: min(100%, var(--ecb-max-width));
+  min-width: var(--ecb-min-width);
+  min-height: var(--ecb-min-height);
+  box-sizing: border-box;
+  overflow: visible;
+  background: var(--ecb-bg);
+  background-image: var(--ecb-bg-image);
+  background-size: var(--ecb-bg-size);
+  background-position: var(--ecb-bg-position);
+  background-repeat: var(--ecb-bg-repeat);
+  color: var(--ecb-color);
+  border: var(--ecb-border);
+  border-width: var(--ecb-border-width);
+  border-color: var(--ecb-border-color);
+  border-style: var(--ecb-border-style);
+  border-radius: var(--ecb-radius);
+  padding-top: calc(var(--ecb-pad-top) + var(--ecb-inset-top));
+  padding-right: calc(var(--ecb-pad-right) + var(--ecb-inset-right));
+  padding-bottom: calc(var(--ecb-pad-bottom) + var(--ecb-inset-bottom));
+  padding-left: calc(var(--ecb-pad-left) + var(--ecb-inset-left));
+  box-shadow: var(--ecb-shadow);
+  font-family: var(--ecb-font);
+  font-size: var(--ecb-font-size);
+  font-weight: var(--ecb-font-weight);
+  line-height: var(--ecb-line-height);
+  letter-spacing: var(--ecb-letter-spacing);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.ecb-ext-content {
+  position: relative;
+  z-index: 5;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+
+.ecb-ext-decorationLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.ecb-ext-decorationLayerFront {
+  z-index: 2;
+}
+
+.ecb-ext-decorationLayerBehind {
+  z-index: 0;
+}
+
+.ecb-ext-decoration {
+  display: block;
+  height: auto;
+  max-width: none;
+  object-fit: contain;
+  object-position: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ecb-ext-root[data-ecb-animated="true"] .ecb-ext-frame {
+  animation: ecb-pop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ecb-ext-root[data-ecb-animated="true"] .ecb-ext-frame {
+    animation: none;
+  }
+}
+
+@keyframes ecb-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

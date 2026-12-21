@@ -1,0 +1,145 @@
+/**
+ * Glam Diva — a couture plum bubble with double gold trim, metallic sheen,
+ * jewel details and a directional tail. The diva leans over the top edge.
+ */
+.ecb-ext-frame {
+  --ecb-frame-pad-top: clamp(58px, calc(var(--ecb-cw, 160px) * 0.46), 94px);
+  --ecb-frame-pad-right: clamp(10px, calc(var(--ecb-cw, 160px) * 0.06), 16px);
+  --ecb-frame-pad-bottom: clamp(12px, calc(var(--ecb-cw, 160px) * 0.08), 18px);
+  --ecb-frame-pad-left: clamp(10px, calc(var(--ecb-cw, 160px) * 0.06), 16px);
+  --ecb-gd-tail-border: #b8860b;
+}
+
+.ecb-ext-surface {
+  --ecb-inset-top: clamp(40px, calc(var(--ecb-cw, 160px) * 0.29), 58px);
+  --ecb-inset-right: 12px;
+  --ecb-inset-bottom: 6px;
+  --ecb-inset-left: 12px;
+
+  border-radius: 30px 30px 36px 36px / 40px 40px 26px 26px;
+  background-image:
+    radial-gradient(circle at 84% 4%, rgba(255, 226, 158, 0.2), transparent 30%),
+    linear-gradient(115deg, transparent 28%, rgba(255, 224, 158, 0.12) 46%, transparent 60%),
+    var(--ecb-bg-image);
+  text-align: left;
+}
+
+.ecb-ext-content {
+  text-shadow: 0 1px 2px rgba(20, 2, 15, 0.52);
+}
+
+/* Fine gold inner frame. */
+.ecb-ext-surface::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1.5px solid rgba(245, 213, 126, 0.7);
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* A small jewel set near the upper corner. */
+.ecb-ext-surface::after {
+  content: "◆";
+  position: absolute;
+  top: clamp(16px, calc(var(--ecb-cw, 160px) * 0.1), 22px);
+  left: clamp(16px, calc(var(--ecb-cw, 160px) * 0.11), 22px);
+  color: #f6d98a;
+  font-size: 10px;
+  line-height: 1;
+  text-shadow: 0 0 9px rgba(255, 216, 125, 0.6);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Scattered gold stars above the message. */
+.ecb-ext-frame::before {
+  content: "✦";
+  position: absolute;
+  top: calc(var(--ecb-frame-pad-top) + 8px);
+  left: calc(var(--ecb-frame-pad-left) + 14px);
+  color: #f7dc95;
+  font-family: Georgia, serif;
+  font-size: 13px;
+  line-height: 1;
+  text-shadow:
+    19px 14px 0 rgba(212, 175, 55, 0.7),
+    0 0 12px rgba(255, 220, 140, 0.5);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.ecb-ext-frame::after {
+  content: "";
+  position: absolute;
+  bottom: calc(var(--ecb-frame-pad-bottom) - 15px);
+  left: calc(var(--ecb-frame-pad-left) + 28px);
+  width: 30px;
+  height: 24px;
+  background: var(--ecb-bg);
+  background-image: var(--ecb-bg-image);
+  border: 3px solid var(--ecb-gd-tail-border);
+  border-radius: 0 70% 60% 60%;
+  transform: rotate(16deg);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ecb-ext-root[data-ecb-side="outgoing"] .ecb-ext-frame::before {
+  left: auto;
+  right: calc(var(--ecb-frame-pad-right) + 14px);
+  text-shadow:
+    -19px 14px 0 rgba(212, 175, 55, 0.7),
+    0 0 12px rgba(255, 220, 140, 0.5);
+}
+
+.ecb-ext-root[data-ecb-side="outgoing"] .ecb-ext-surface::after {
+  left: auto;
+  right: clamp(16px, calc(var(--ecb-cw, 160px) * 0.11), 22px);
+}
+
+.ecb-ext-root[data-ecb-side="outgoing"] .ecb-ext-frame::after {
+  left: auto;
+  right: calc(var(--ecb-frame-pad-right) + 28px);
+  transform: rotate(-16deg) scaleX(-1);
+}
+
+.ecb-ext-root[data-ecb-animated="true"] .ecb-gd-character {
+  animation: ecb-gd-sway 5.2s ease-in-out infinite;
+}
+
+.ecb-ext-root[data-ecb-animated="true"] .ecb-ext-frame::before {
+  animation: ecb-gd-twinkle 2.8s ease-in-out infinite;
+}
+
+/* The diva is centered with an inline translateX(-50%); keep it in the
+   animation so the artwork stays centered while it sways. */
+@keyframes ecb-gd-sway {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0) rotate(-0.8deg);
+  }
+  50% {
+    transform: translateX(-50%) translateY(2px) rotate(0.8deg);
+  }
+}
+
+@keyframes ecb-gd-twinkle {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ecb-ext-root[data-ecb-animated="true"] .ecb-gd-character,
+  .ecb-ext-root[data-ecb-animated="true"] .ecb-ext-frame::before {
+    animation: none;
+  }
+}
