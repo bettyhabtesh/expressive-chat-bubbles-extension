@@ -61,7 +61,19 @@
   position: relative;
   display: block;
   width: fit-content;
-  max-width: 100%;
+  /*
+   * Keep the frame snug around the surface plus its decoration padding.
+   * Without this cap, long wrapped messages let the frame grow to the full
+   * container width while the surface stops at --ecb-max-width; pseudo-element
+   * tails and accents anchored to the frame's right/left edge then detach from
+   * the bubble. Theme padding, tail offsets, and surface sizing are unchanged.
+   */
+  max-width: min(
+    100%,
+    calc(
+      var(--ecb-max-width) + var(--ecb-frame-pad-left) + var(--ecb-frame-pad-right)
+    )
+  );
   min-width: 0;
   box-sizing: border-box;
   padding: var(--ecb-frame-pad-top) var(--ecb-frame-pad-right)

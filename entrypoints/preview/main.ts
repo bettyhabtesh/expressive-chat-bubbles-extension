@@ -171,10 +171,13 @@ function renderAll(): void {
         mount.style.transform = `scale(${scale})`;
         mount.style.transformOrigin = side === "outgoing" ? "top right" : "top left";
         // Reserve space so scaled bubbles don't overlap oddly; simple margin compensation.
+        // Avoid negative horizontal margins: they shrink the mount's available width and
+        // disturb the bubble frame's padding at scale < 1.
         if (scale !== 1) {
+          const compensation = Math.max(0, (scale - 1) * 20);
           mount.style.marginBottom = `${(scale - 1) * 20}px`;
-          mount.style.marginRight = side === "outgoing" ? `${(scale - 1) * 20}px` : "0";
-          mount.style.marginLeft = side === "outgoing" ? "0" : `${(scale - 1) * 20}px`;
+          mount.style.marginRight = side === "outgoing" ? `${compensation}px` : "0";
+          mount.style.marginLeft = side === "outgoing" ? "0" : `${compensation}px`;
         }
 
         const bubble = renderBubble({
