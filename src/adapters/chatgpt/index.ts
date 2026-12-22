@@ -1,7 +1,18 @@
+import integrationCss from "./integration.css?inline";
 import { registerAdapter } from "../registry";
 import type { SiteAdapter } from "../types";
 import { observeChatGpt } from "./observer";
 import { discoverChatGptMessages } from "./selectors";
+
+let stylesInstalled = false;
+function installIntegrationStyles(): void {
+  if (stylesInstalled || !document.head) return;
+  stylesInstalled = true;
+  const style = document.createElement("style");
+  style.id = "ecb-chatgpt-integration-styles";
+  style.textContent = integrationCss;
+  document.head.appendChild(style);
+}
 
 export const chatGptAdapter: SiteAdapter = {
   id: "chatgpt",
@@ -16,9 +27,11 @@ export const chatGptAdapter: SiteAdapter = {
     }
   },
   discoverMessages(root?: ParentNode) {
+    installIntegrationStyles();
     return discoverChatGptMessages(root);
   },
   observe(onChange: () => void) {
+    installIntegrationStyles();
     return observeChatGpt(onChange);
   },
 };

@@ -12,13 +12,14 @@ import {
 import { getShapeScopedCss } from "./shapeStyles";
 
 /**
- * Website-compatible rendering mode.
+ * Website-compatible rendering mode (full character bubble).
  *
- * Unlike `renderBubble()` (which owns and renders the message text), this mode
- * renders a theme's visual shell — surface, tail, accents, character art — into
- * an isolated Shadow DOM overlay behind an existing website message. The site's
- * own text, links, code, images, buttons, selection, and copy behavior are never
- * moved, replaced, or wrapped.
+ * Renders the complete theme visual shell — surface background, gradients,
+ * borders, tail, accents, and character art — inside a Shadow DOM overlay
+ * inserted as the first child of the website's bubble element. The website's
+ * original message DOM is never replaced or reparented; the host's padding and
+ * background are instead controlled by scoped CSS variables derived from the
+ * theme's computed surface/frame styles so text sits exactly inside the bubble.
  */
 
 const INTEGRATION_CSS = `
@@ -27,10 +28,9 @@ const INTEGRATION_CSS = `
     z-index: -1;
     pointer-events: none;
     overflow: visible;
-    box-sizing: border-box;
     contain: layout style;
+    box-sizing: border-box;
   }
-  /* The shell fills the decorated message's real box rather than sizing to text. */
   .ecb-ext-root {
     display: block;
     width: 100%;
@@ -53,15 +53,7 @@ const INTEGRATION_CSS = `
     max-width: none;
     min-height: 0;
   }
-  .ecb-ext-root[data-ecb-variant] .ecb-ext-surface {
-    /* Additive decoration mode: never paint over the site's own bubble or text colors.
-       Theme geometry, tail, rim accents, and character art keep all configured values.
-       Specificity matches shape rules and appears after them so gradients stay behind. */
-    background: transparent;
-    background-image: none;
-    box-shadow: none;
-  }
-  /* No message content is rendered here; the website owns all text and markup. */
+  /* The website owns the message text; never duplicate it here. */
   .ecb-ext-content {
     display: none;
   }
@@ -80,51 +72,27 @@ function getShadowCss(): string {
   return sharedShadowCss;
 }
 
-/** Nearest ancestor that establishes the containing block for absolute positioning. */
-function findContainingBlock(el: HTMLElement): HTMLElement {
-  let current: HTMLElement | null = el.parentElement;
-  while (current) {
-    const cs = getComputedStyle(current);
-    if (
-      cs.position !== "static" ||
-      cs.transform !== "none" ||
-      cs.filter !== "none" ||
-      cs.contain.includes("paint") ||
-      cs.contain.includes("layout") ||
-      cs.willChange.includes("transform")
-    ) {
-      return current;
-    }
-    current = current.parentElement;
+function setVar(el: HTMLElement, name: string, value: string): void {
+  if (el.style.getPropertyValue(name) !== value) {
+    el.style.setProperty(name, value);
   }
-  return document.body;
 }
 
-/** Convert a viewport rect to coordinates inside an absolute-positioning container. */
-function rectInContainer(
-  rect: DOMRect,
-  container: HTMLElement,
-): { left: number; top: number } {
-  const cRect = container.getBoundingClientRect();
-  // documentElement has no meaningful scrollTop in some engines; use scrollingElement.
-  const scrollEl = document.scrollingElement as HTMLElement | null;
-  const scrollLeft =
-    container === document.documentElement ? (scrollEl?.scrollLeft ?? 0) : container.scrollLeft;
-  const scrollTop =
-    container === document.documentElement ? (scrollEl?.scrollTop ?? 0) : container.scrollTop;
-  return {
-    left: Math.round((rect.left - cRect.left - container.clientLeft + scrollLeft) * 100) / 100,
-    top: Math.round((rect.top - cRect.top - container.clientTop + scrollTop) * 100) / 100,
-  };
+function px(n: number): string {
+  return `${Math.round(n * 100) / 100}px`;
+}
+
+function calcMax(a: string, b: string): string {
+  return `max(${a}, ${b})`;
 }
 
 export interface DecorateMessageOptions {
   style: BubbleStyle;
   side: BubbleSide;
-  /** The website element whose visible box the shell should match. */
-  target: HTMLElement;
-  /** Optional anchor for finding the containing block (defaults to target). */
-  host?: HTMLElement;
+  /** Website element that owns the visible message box (becomes the bubble host). */
+  bubble: HTMLElement;
+  /** Optional outer turn element used for theme-aware message spacing. */
+  turn?: HTMLElement;
 }
 
 export interface MessageDecoration {
@@ -132,7 +100,7 @@ export interface MessageDecoration {
   root: HTMLElement;
   setStyle(style: BubbleStyle): void;
   setSide(side: BubbleSide): void;
-  /** Recompute overlay geometry from the live target element. */
+  /** Recompute resolved theme padding, inset, and frame geometry. */
   syncGeometry(): void;
   destroy(): void;
 }
@@ -142,8 +110,13 @@ export function decorateMessage(options: DecorateMessageOptions): MessageDecorat
   let side = options.side;
   const animated = style.animated ?? false;
   const fuzzId = nextFuzzId();
-  const target = options.target;
-  const container = findContainingBlock(options.host ?? target);
+  const bubble = options.bubble;
+  const turn = options.turn ?? bubble;
+
+  const previousBubbleAttr = bubble.getAttribute("data-ecb-site-bubble");
+  const previousTurnAttr = turn.getAttribute("data-ecb-site-turn");
+  bubble.setAttribute("data-ecb-site-bubble", "true");
+  if (turn !== bubble) turn.setAttribute("data-ecb-site-turn", "true");
 
   const overlay = document.createElement("div");
   overlay.className = "ecb-site-decor";
@@ -200,42 +173,87 @@ export function decorateMessage(options: DecorateMessageOptions): MessageDecorat
     if (frontLayer) surface.appendChild(frontLayer);
   }
 
-  const applySize = () => {
-    const w = Math.max(0, surface.offsetWidth);
-    const h = Math.max(0, surface.offsetHeight);
-    root.style.setProperty("--ecb-cw", `${w}px`);
-    root.style.setProperty("--ecb-ch", `${h}px`);
-  };
-
+  /** Push the theme's resolved visual metrics onto the site's bubble host. */
   const syncGeometry = () => {
-    if (!target.isConnected || !overlay.isConnected) return;
-    const rect = target.getBoundingClientRect();
+    if (!bubble.isConnected || !overlay.isConnected) return;
+    const rect = bubble.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) {
       overlay.style.display = "none";
       return;
     }
     overlay.style.display = "";
-    const { left, top } = rectInContainer(rect, container);
-    overlay.style.left = `${left}px`;
-    overlay.style.top = `${top}px`;
-    overlay.style.width = `${Math.round(rect.width * 100) / 100}px`;
-    overlay.style.height = `${Math.round(rect.height * 100) / 100}px`;
-    applySize();
+
+    // --ecb-cw/--ecb-ch drive all responsive clamps in the shape stylesheets.
+    setVar(root, "--ecb-cw", px(bubble.offsetWidth));
+    setVar(root, "--ecb-ch", px(bubble.offsetHeight));
+
+    const frameCs = getComputedStyle(frame);
+    const surfaceCs = getComputedStyle(surface);
+
+    const fTop = parseFloat(frameCs.paddingTop) || 0;
+    const fRight = parseFloat(frameCs.paddingRight) || 0;
+    const fBottom = parseFloat(frameCs.paddingBottom) || 0;
+    const fLeft = parseFloat(frameCs.paddingLeft) || 0;
+
+    // The overlay covers the bubble box plus the theme's frame overflow room.
+    overlay.style.top = px(-fTop);
+    overlay.style.right = px(-fRight);
+    overlay.style.bottom = px(-fBottom);
+    overlay.style.left = px(-fLeft);
+
+    // The site's bubble becomes the theme surface's content box.
+    setVar(bubble, "--ecb-site-pad-top", surfaceCs.paddingTop);
+    setVar(bubble, "--ecb-site-pad-right", surfaceCs.paddingRight);
+    setVar(bubble, "--ecb-site-pad-bottom", surfaceCs.paddingBottom);
+    setVar(bubble, "--ecb-site-pad-left", surfaceCs.paddingLeft);
+    setVar(bubble, "--ecb-site-frame-pad-top", px(fTop));
+    setVar(bubble, "--ecb-site-frame-pad-right", px(fRight));
+    setVar(bubble, "--ecb-site-frame-pad-bottom", px(fBottom));
+    setVar(bubble, "--ecb-site-frame-pad-left", px(fLeft));
+    setVar(bubble, "--ecb-site-color", surfaceCs.color);
+    setVar(bubble, "--ecb-site-font-size", surfaceCs.fontSize);
+    setVar(bubble, "--ecb-site-font-weight", surfaceCs.fontWeight);
+    setVar(bubble, "--ecb-site-line-height", surfaceCs.lineHeight);
+    setVar(bubble, "--ecb-site-letter-spacing", surfaceCs.letterSpacing);
+    setVar(bubble, "--ecb-site-text-align", surfaceCs.textAlign);
+    setVar(
+      bubble,
+      "--ecb-site-max-width",
+      surfaceToCssVars(style.bubble)["--ecb-max-width"] ?? "320px",
+    );
+
+    if (turn !== bubble) {
+      setVar(turn, "--ecb-site-turn-margin-top", calcMax("0px", `${px(fTop - 8)}`));
+      setVar(
+        turn,
+        "--ecb-site-turn-margin-bottom",
+        calcMax("12px", px(fBottom + 12)),
+      );
+    }
   };
 
   syncStructure();
-  container.insertBefore(overlay, container.firstChild);
+  bubble.insertBefore(overlay, bubble.firstChild);
   syncGeometry();
 
   let ro: ResizeObserver | null = null;
+  let syncQueued = false;
+  const queueSync = () => {
+    if (syncQueued) return;
+    syncQueued = true;
+    requestAnimationFrame(() => {
+      syncQueued = false;
+      syncGeometry();
+    });
+  };
+
   if (typeof ResizeObserver !== "undefined") {
-    ro = new ResizeObserver(() => syncGeometry());
-    ro.observe(target);
+    ro = new ResizeObserver(queueSync);
+    ro.observe(bubble);
     ro.observe(surface);
   }
-  window.addEventListener("resize", syncGeometry, { passive: true });
-  window.addEventListener("scroll", syncGeometry, { passive: true, capture: true });
-  requestAnimationFrame(syncGeometry);
+  window.addEventListener("resize", queueSync, { passive: true });
+  queueSync();
 
   return {
     overlay,
@@ -243,23 +261,48 @@ export function decorateMessage(options: DecorateMessageOptions): MessageDecorat
     setStyle(nextStyle: BubbleStyle) {
       style = nextStyle;
       syncStructure();
-      requestAnimationFrame(() => {
-        syncGeometry();
-      });
+      queueSync();
     },
     setSide(nextSide: BubbleSide) {
       if (side === nextSide) return;
       side = nextSide;
       syncStructure();
-      requestAnimationFrame(syncGeometry);
+      queueSync();
     },
-    syncGeometry,
+    syncGeometry: queueSync,
     destroy() {
       ro?.disconnect();
       ro = null;
-      window.removeEventListener("resize", syncGeometry);
-      window.removeEventListener("scroll", syncGeometry, true);
+      window.removeEventListener("resize", queueSync);
       overlay.remove();
+      for (const name of [
+        "--ecb-site-pad-top",
+        "--ecb-site-pad-right",
+        "--ecb-site-pad-bottom",
+        "--ecb-site-pad-left",
+        "--ecb-site-frame-pad-top",
+        "--ecb-site-frame-pad-right",
+        "--ecb-site-frame-pad-bottom",
+        "--ecb-site-frame-pad-left",
+        "--ecb-site-color",
+        "--ecb-site-font-size",
+        "--ecb-site-font-weight",
+        "--ecb-site-line-height",
+        "--ecb-site-letter-spacing",
+        "--ecb-site-text-align",
+        "--ecb-site-max-width",
+      ]) {
+        bubble.style.removeProperty(name);
+      }
+      if (previousBubbleAttr == null) bubble.removeAttribute("data-ecb-site-bubble");
+      else bubble.setAttribute("data-ecb-site-bubble", previousBubbleAttr);
+
+      if (turn !== bubble) {
+        turn.style.removeProperty("--ecb-site-turn-margin-top");
+        turn.style.removeProperty("--ecb-site-turn-margin-bottom");
+        if (previousTurnAttr == null) turn.removeAttribute("data-ecb-site-turn");
+        else turn.setAttribute("data-ecb-site-turn", previousTurnAttr);
+      }
     },
   };
 }

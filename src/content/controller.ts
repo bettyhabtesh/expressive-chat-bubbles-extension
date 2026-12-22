@@ -12,8 +12,8 @@ import {
 interface ActiveDecoration {
   decoration: MessageDecoration;
   role: MessageRole;
-  target: HTMLElement;
-  root: HTMLElement;
+  bubble: HTMLElement;
+  turn: HTMLElement;
   styleId: string;
 }
 
@@ -48,8 +48,8 @@ export function createSiteController(adapter: SiteAdapter): {
     for (const [key, entry] of active) {
       if (
         !validKeys.has(key) ||
-        !entry.target.isConnected ||
-        !entry.root.isConnected ||
+        !entry.bubble.isConnected ||
+        !entry.turn.isConnected ||
         !entry.decoration.overlay.isConnected
       ) {
         entry.decoration.destroy();
@@ -76,7 +76,11 @@ export function createSiteController(adapter: SiteAdapter): {
       const style = resolveStyle(themeId);
 
       const existing = active.get(message.key);
-      if (existing && existing.target === message.target) {
+      if (
+        existing &&
+        existing.bubble === message.bubble &&
+        existing.turn === message.turn
+      ) {
         if (existing.role !== message.role) {
           existing.role = message.role;
           existing.decoration.setSide(message.role);
@@ -96,14 +100,14 @@ export function createSiteController(adapter: SiteAdapter): {
       const decoration = decorateMessage({
         style,
         side: message.role,
-        target: message.target,
-        host: message.root,
+        bubble: message.bubble,
+        turn: message.turn,
       });
       active.set(message.key, {
         decoration,
         role: message.role,
-        target: message.target,
-        root: message.root,
+        bubble: message.bubble,
+        turn: message.turn,
         styleId: style.id,
       });
     }

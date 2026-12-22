@@ -22,12 +22,12 @@ const TURN_ROOT_SELECTOR = [
 ].join(", ");
 
 /** Content candidates ordered from most specific to broadest. */
-const USER_TARGET_SELECTORS = [
-  '[data-testid="user-message"]',
+const USER_CONTENT_SELECTORS = [
   ".whitespace-pre-wrap",
-  '[data-message-author-role="user"] p',
+  '[data-testid="user-message"] .whitespace-pre-wrap',
+  '[data-testid="user-message"]',
 ];
-const ASSISTANT_TARGET_SELECTORS = [
+const ASSISTANT_CONTENT_SELECTORS = [
   ".markdown.prose",
   ".markdown",
   ".prose",
@@ -55,6 +55,23 @@ function firstVisible(root: HTMLElement, selectors: string[]): HTMLElement | nul
     if (found && isVisible(found)) return found;
   }
   return null;
+}
+
+function hasVisibleBackgroundOrRadius(cs: CSSStyleDeclaration): boolean {
+  const bg = cs.backgroundColor;
+  const rgba = /rgba?\(([^)]+)\)/.exec(bg);
+  let hasBg = bg !== "transparent" && bg !== "" && bg !== "rgba(0, 0, 0, 0)";
+  if (rgba) {
+    const parts = rgba[1]!.split(",").map((v) => Number(v.trim()));
+    const alpha = parts.length === 4 ? parts[3]! : 1;
+    hasBg = alpha > 0.02;
+  }
+  const radius =
+    parseFloat(cs.borderTopLeftRadius) > 1 ||
+    parseFloat(cs.borderTopRightRadius) > 1 ||
+    parseFloat(cs.borderBottomLeftRadius) > 1 ||
+    parseFloat(cs.borderBottomRightRadius) > 1;
+  return hasBg || radius;
 }
 
 function roleFromUnitKey(key: string | null): MessageRole | null {
@@ -117,13 +134,37 @@ function identityKey(el: HTMLElement, role: MessageRole, index: number): string 
   return `${role}:index=${index}`;
 }
 
-/** Resolve the element whose visible box should receive the decoration shell. */
-export function findMessageTarget(roleEl: HTMLElement, role: MessageRole): HTMLElement {
-  const selectors = role === "outgoing" ? USER_TARGET_SELECTORS : ASSISTANT_TARGET_SELECTORS;
-  return firstVisible(roleEl, selectors) ?? roleEl;
+/**
+ * Resolve the element that should become the character bubble.
+ *
+ * Outgoing messages in ChatGPT render their own colored rounded bubble around
+ * the text, so we walk up from the text to find that bubble and replace its
+ * visual surface. Incoming assistant messages normally have no native bubble,
+ * so the markdown/prose container itself becomes the bubble host.
+ */
+export function findBubbleHost(
+  roleEl: HTMLElement,
+  role: MessageRole,
+): { bubble: HTMLElement; content: HTMLElement } {
+  const selectors =
+    role === "outgoing" ? USER_CONTENT_SELECTORS : ASSISTANT_CONTENT_SELECTORS;
+  const content = firstVisible(roleEl, selectors) ?? roleEl;
+
+  if (role === "outgoing") {
+    let current: HTMLElement | null = content;
+    while (current) {
+      if (hasVisibleBackgroundOrRadius(getComputedStyle(current))) {
+        return { bubble: current, content };
+      }
+      if (current === roleEl) break;
+      current = current.parentElement;
+    }
+  }
+
+  return { bubble: content, content };
 }
 
-export function findMessageRoot(roleEl: HTMLElement): HTMLElement {
+export function findTurnRoot(roleEl: HTMLElement): HTMLElement {
   return (
     roleEl.closest<HTMLElement>(TURN_ROOT_SELECTOR) ??
     roleEl.parentElement ??
@@ -140,12 +181,14 @@ export function discoverChatGptMessages(root: ParentNode = document): DetectedMe
     if (!role) return;
     if (!isVisible(roleEl)) return;
 
-    const target = findMessageTarget(roleEl, role);
+    const { bubble, content } = findBubbleHost(roleEl, role);
     messages.push({
       key: identityKey(roleEl, role, index),
       role,
-      target,
-      root: findMessageRoot(roleEl),
+      bubble,
+      content,
+      turn: findTurnRoot(roleEl),
+      root: roleEl,
     });
   });
 

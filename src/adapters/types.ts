@@ -8,8 +8,16 @@ export interface DetectedMessage {
   /** Stable key used to avoid duplicate decorations and track removal. */
   key: string;
   role: MessageRole;
-  /** The element that draws the visible message box (measured for shell sizing). */
-  target: HTMLElement;
+  /**
+   * The element that draws (or should draw) the visible message bubble.
+   * This becomes the theme surface's content host: its padding is set to the
+   * theme's resolved surface padding and the shell is rendered inside it.
+   */
+  bubble: HTMLElement;
+  /** Innermost text/markdown element, used to locate the native bubble. */
+  content: HTMLElement;
+  /** Outer turn container, used for theme-aware message spacing. */
+  turn: HTMLElement;
   /** Outer message/turn element used for identity and observation. */
   root: HTMLElement;
 }

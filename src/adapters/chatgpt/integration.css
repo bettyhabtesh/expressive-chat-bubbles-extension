@@ -1,0 +1,44 @@
+/*
+ * ChatGPT-specific integration rules.
+ *
+ * Scoped strictly to elements marked by the adapter, so undecorated ChatGPT
+ * UI is never affected. The site's bubble/content element keeps all of its
+ * original React-managed children; only its visual surface and content insets
+ * are replaced by the character theme's resolved values.
+ */
+
+[data-ecb-site-bubble="true"] {
+  position: relative !important;
+  /* Confine the shadow overlay's negative z-index to this bubble. */
+  isolation: isolate;
+  box-sizing: border-box;
+
+  /* Remove ChatGPT's native blue bubble / plain content surface. */
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
+
+  /* Match the character theme's resolved content box (padding + shape insets). */
+  padding: var(--ecb-site-pad-top) var(--ecb-site-pad-right)
+    var(--ecb-site-pad-bottom) var(--ecb-site-pad-left) !important;
+  width: fit-content !important;
+  max-width: min(100%, var(--ecb-site-max-width)) !important;
+  color: var(--ecb-site-color) !important;
+
+  /* Typography from the theme config; nested code/links keep their own styles. */
+  font-size: var(--ecb-site-font-size);
+  font-weight: var(--ecb-site-font-weight);
+  line-height: var(--ecb-site-line-height);
+  letter-spacing: var(--ecb-site-letter-spacing);
+  text-align: var(--ecb-site-text-align);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+[data-ecb-site-turn="true"] {
+  /* Room for character art and tails that extend outside the bubble. */
+  margin-top: var(--ecb-site-turn-margin-top) !important;
+  margin-bottom: var(--ecb-site-turn-margin-bottom) !important;
+}
