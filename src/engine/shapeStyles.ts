@@ -73,17 +73,24 @@ function scopeCssToShape(css: string, shape: string): string {
   });
 }
 
+/** All nine shape CSS files, scoped by `data-ecb-shape` and ready for injection. */
+export function getShapeScopedCss(): string {
+  return Object.entries(SHAPE_CSS)
+    .map(([shape, css]) => scopeCssToShape(css, shape))
+    .join("\n\n");
+}
+
 let injected = false;
 
 /** Inject shape-scoped CSS once into the preview document. */
-export function installShapeStyles(): void {
-  if (injected) return;
-  injected = true;
+export function installShapeStyles(container: Document | ShadowRoot = document): void {
+  if (container === document) {
+    if (injected) return;
+    injected = true;
+  }
 
   const style = document.createElement("style");
   style.id = "ecb-preview-scoped-shapes";
-  style.textContent = Object.entries(SHAPE_CSS)
-    .map(([shape, css]) => scopeCssToShape(css, shape))
-    .join("\n\n");
-  document.head.appendChild(style);
+  style.textContent = getShapeScopedCss();
+  (container instanceof Document ? container.head : container).appendChild(style);
 }

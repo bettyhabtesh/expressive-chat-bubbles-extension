@@ -32,7 +32,7 @@ export interface RenderedBubble {
   destroy(): void;
 }
 
-function applyCssVars(el: HTMLElement, vars: Record<string, string>): void {
+export function applyCssVars(el: HTMLElement, vars: Record<string, string>): void {
   // Clear previous --ecb-* vars we may have set (except measured size which is managed separately).
   for (const name of Array.from(el.style)) {
     if (name.startsWith("--ecb-") && name !== "--ecb-cw" && name !== "--ecb-ch") {
@@ -69,7 +69,7 @@ function renderMessageContent(container: HTMLElement, message: string): void {
   });
 }
 
-function createDecorationLayer(
+export function createDecorationLayer(
   decorations: BubbleDecoration[],
   layer: DecorationLayer,
 ): HTMLDivElement | null {
@@ -96,7 +96,7 @@ function createDecorationLayer(
   return layerEl;
 }
 
-function createSunnyFuzzFilter(id: string): SVGSVGElement {
+export function createSunnyFuzzFilter(id: string): SVGSVGElement {
   const svgNS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(svgNS, "svg");
   svg.setAttribute("width", "0");
@@ -133,7 +133,7 @@ function createSunnyFuzzFilter(id: string): SVGSVGElement {
 }
 
 let fuzzCounter = 0;
-function nextFuzzId(): string {
+export function nextFuzzId(): string {
   fuzzCounter += 1;
   return `ecb-sunny-fuzz-${fuzzCounter}`;
 }
