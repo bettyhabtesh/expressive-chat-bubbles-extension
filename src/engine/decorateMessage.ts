@@ -98,8 +98,12 @@ export interface DecorateMessageOptions {
 export interface MessageDecoration {
   overlay: HTMLDivElement;
   root: HTMLElement;
+  /** The bubble host this decoration is attached to. */
+  bubble: HTMLElement;
   setStyle(style: BubbleStyle): void;
   setSide(side: BubbleSide): void;
+  /** Reattach overlay after React reconciliation removed it. */
+  reattach(): void;
   /** Recompute resolved theme padding, inset, and frame geometry. */
   syncGeometry(): void;
   destroy(): void;
@@ -216,11 +220,10 @@ export function decorateMessage(options: DecorateMessageOptions): MessageDecorat
     setVar(bubble, "--ecb-site-line-height", surfaceCs.lineHeight);
     setVar(bubble, "--ecb-site-letter-spacing", surfaceCs.letterSpacing);
     setVar(bubble, "--ecb-site-text-align", surfaceCs.textAlign);
-    setVar(
-      bubble,
-      "--ecb-site-max-width",
-      surfaceToCssVars(style.bubble)["--ecb-max-width"] ?? "320px",
-    );
+    const bubbleVars = surfaceToCssVars(style.bubble);
+    setVar(bubble, "--ecb-site-max-width", bubbleVars["--ecb-max-width"] ?? "320px");
+    setVar(bubble, "--ecb-site-min-width", bubbleVars["--ecb-min-width"] ?? "0px");
+    setVar(bubble, "--ecb-site-min-height", bubbleVars["--ecb-min-height"] ?? "0px");
 
     if (turn !== bubble) {
       setVar(turn, "--ecb-site-turn-margin-top", calcMax("0px", `${px(fTop - 8)}`));
@@ -258,6 +261,7 @@ export function decorateMessage(options: DecorateMessageOptions): MessageDecorat
   return {
     overlay,
     root,
+    bubble,
     setStyle(nextStyle: BubbleStyle) {
       style = nextStyle;
       syncStructure();
@@ -268,6 +272,12 @@ export function decorateMessage(options: DecorateMessageOptions): MessageDecorat
       side = nextSide;
       syncStructure();
       queueSync();
+    },
+    reattach() {
+      if (!overlay.isConnected && bubble.isConnected) {
+        bubble.insertBefore(overlay, bubble.firstChild);
+        queueSync();
+      }
     },
     syncGeometry: queueSync,
     destroy() {
@@ -291,6 +301,8 @@ export function decorateMessage(options: DecorateMessageOptions): MessageDecorat
         "--ecb-site-letter-spacing",
         "--ecb-site-text-align",
         "--ecb-site-max-width",
+        "--ecb-site-min-width",
+        "--ecb-site-min-height",
       ]) {
         bubble.style.removeProperty(name);
       }

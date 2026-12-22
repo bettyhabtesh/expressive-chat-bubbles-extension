@@ -49,8 +49,7 @@ export function createSiteController(adapter: SiteAdapter): {
       if (
         !validKeys.has(key) ||
         !entry.bubble.isConnected ||
-        !entry.turn.isConnected ||
-        !entry.decoration.overlay.isConnected
+        !entry.turn.isConnected
       ) {
         entry.decoration.destroy();
         active.delete(key);
@@ -88,6 +87,11 @@ export function createSiteController(adapter: SiteAdapter): {
         if (existing.styleId !== style.id) {
           existing.styleId = style.id;
           existing.decoration.setStyle(style);
+        }
+        // React can reconcile children and remove our overlay node; reattach
+        // in place without destroying/recreating (prevents flicker/double state).
+        if (!existing.decoration.overlay.isConnected) {
+          existing.decoration.reattach();
         }
         continue;
       }

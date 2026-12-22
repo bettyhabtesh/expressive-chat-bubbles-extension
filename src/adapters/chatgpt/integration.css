@@ -24,7 +24,11 @@
   padding: var(--ecb-site-pad-top) var(--ecb-site-pad-right)
     var(--ecb-site-pad-bottom) var(--ecb-site-pad-left) !important;
   width: fit-content !important;
+  min-width: var(--ecb-site-min-width, 0px) !important;
   max-width: min(100%, var(--ecb-site-max-width)) !important;
+  height: auto !important;
+  min-height: var(--ecb-site-min-height, 0px) !important;
+  overflow: visible !important;
   color: var(--ecb-site-color) !important;
 
   /* Typography from the theme config; nested code/links keep their own styles. */
@@ -35,6 +39,25 @@
   text-align: var(--ecb-site-text-align);
   overflow-wrap: anywhere;
   word-break: break-word;
+}
+
+/*
+ * ChatGPT (especially dark mode) sets explicit text colors on markdown/prose
+ * descendants. Force normal message text to inherit the theme's foreground so
+ * light themes stay readable, while preserving code/syntax, links, buttons,
+ * and media colors.
+ */
+[data-ecb-site-bubble="true"] :is(p, li, ol, ul, h1, h2, h3, h4, h5, h6, blockquote, span, strong, em, del, hr, table, th, td, .whitespace-pre-wrap) {
+  color: inherit !important;
+}
+
+/* Neutralize ChatGPT's native bubble pseudo-elements on the decorated host. */
+[data-ecb-site-bubble="true"]::before,
+[data-ecb-site-bubble="true"]::after {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
 }
 
 [data-ecb-site-turn="true"] {

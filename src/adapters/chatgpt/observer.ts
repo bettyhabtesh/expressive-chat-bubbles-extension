@@ -16,7 +16,9 @@ function isOwnDecoration(node: Node): boolean {
 /**
  * Observe ChatGPT's React-managed DOM with rAF-batched notifications.
  *
- * - Ignores our own injected decoration nodes so we never loop.
+ * - Ignores our own injected decoration nodes so we never loop, EXCEPT when a
+ *   decoration was removed (React reconciliation can remove foreign children),
+ *   in which case we notify so the controller can reattach it.
  * - Does not observe class/style/text mutations (high volume, unnecessary:
  *   ResizeObserver on each message target handles streaming growth).
  * - Also detects SPA URL changes that do not trigger a full page load.
@@ -52,10 +54,10 @@ export function observeChatGpt(onChange: () => void): () => void {
         }
         if (!relevant) {
           for (const node of record.removedNodes) {
-            if (!isOwnDecoration(node)) {
-              relevant = true;
-              break;
-            }
+            // Relevant when site content changed, or when React stripped our
+            // own overlay (we must reattach without recreating state).
+            relevant = true;
+            if (relevant) break;
           }
         }
       }

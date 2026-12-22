@@ -142,6 +142,23 @@ function identityKey(el: HTMLElement, role: MessageRole, index: number): string 
  * visual surface. Incoming assistant messages normally have no native bubble,
  * so the markdown/prose container itself becomes the bubble host.
  */
+function hasRealBackground(cs: CSSStyleDeclaration): boolean {
+  const bg = cs.backgroundColor;
+  if (!bg || bg === "transparent" || bg === "rgba(0, 0, 0, 0)") return false;
+  const rgba = /rgba?\(([^)]+)\)/.exec(bg);
+  if (rgba) {
+    const parts = rgba[1]!.split(",").map((v) => Number(v.trim()));
+    const alpha = parts.length === 4 ? parts[3]! : 1;
+    return alpha > 0.02;
+  }
+  return true;
+}
+
+function area(el: HTMLElement): number {
+  const r = el.getBoundingClientRect();
+  return Math.max(0, r.width) * Math.max(0, r.height);
+}
+
 export function findBubbleHost(
   roleEl: HTMLElement,
   role: MessageRole,
@@ -151,14 +168,43 @@ export function findBubbleHost(
   const content = firstVisible(roleEl, selectors) ?? roleEl;
 
   if (role === "outgoing") {
+    // 1) Prefer the innermost ancestor of the text that actually paints the
+    // native blue bubble. This neutralizes the real bubble element (not a
+    // larger wrapper) so we don't get "blue bubble inside expressive bubble".
     let current: HTMLElement | null = content;
+    let radiusFallback: HTMLElement | null = null;
     while (current) {
-      if (hasVisibleBackgroundOrRadius(getComputedStyle(current))) {
+      const cs = getComputedStyle(current);
+      if (hasRealBackground(cs)) {
         return { bubble: current, content };
+      }
+      if (!radiusFallback && hasVisibleBackgroundOrRadius(cs)) {
+        radiusFallback = current;
       }
       if (current === roleEl) break;
       current = current.parentElement;
     }
+
+    // 2) If background is on a sibling/non-ancestor wrapper inside the role
+    // (rare DOM shape), pick the smallest painted element that contains the
+    // content, or the smallest painted element overall within the role.
+    const painted = Array.from(roleEl.querySelectorAll<HTMLElement>("*")).filter((el) => {
+      if (isExtensionNode(el)) return false;
+      return hasRealBackground(getComputedStyle(el));
+    });
+    const containing = painted.filter((el) => el.contains(content)).sort((a, b) => area(a) - area(b));
+    if (containing[0]) return { bubble: containing[0], content };
+    if (painted.length > 0) {
+      painted.sort((a, b) => area(a) - area(b));
+      return { bubble: painted[0]!, content };
+    }
+
+    // 3) Radius-only fallback (no painted background found).
+    if (radiusFallback) return { bubble: radiusFallback, content };
+
+    // 4) Last resort: role element's first element child, never the raw text node.
+    const roleChild = roleEl.firstElementChild;
+    if (roleChild instanceof HTMLElement) return { bubble: roleChild, content };
   }
 
   return { bubble: content, content };
