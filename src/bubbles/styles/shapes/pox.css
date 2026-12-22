@@ -1,18 +1,32 @@
 /**
- * Pox — fox face frame. Overflow pads shrink with the ears/muzzle.
+ * Pox — fox face frame: ears on the top corners, cheek tufts on the bottom
+ * corners, and a cream muzzle with the nose centered on the lower edge.
  */
 .ecb-ext-frame {
-  --ecb-frame-pad-top: clamp(16px, calc(var(--ecb-cw, 160px) * 0.16), 28px);
-  --ecb-frame-pad-bottom: clamp(12px, calc(var(--ecb-cw, 160px) * 0.12), 20px);
-  --ecb-frame-pad-left: clamp(8px, calc(var(--ecb-cw, 160px) * 0.09), 14px);
-  --ecb-frame-pad-right: clamp(8px, calc(var(--ecb-cw, 160px) * 0.09), 14px);
+  --ecb-u-max: 1.35px;
+  --ecb-frame-pad-top: calc(var(--ecb-u) * 27);
+  --ecb-frame-pad-bottom: calc(var(--ecb-u) * 12);
+  --ecb-frame-pad-left: calc(var(--ecb-u) * 12);
+  --ecb-frame-pad-right: calc(var(--ecb-u) * 12);
 }
 
 .ecb-ext-surface {
   --ecb-inset-top: 2px;
-  --ecb-inset-bottom: clamp(4px, calc(var(--ecb-cw, 160px) * 0.05), 8px);
-  --ecb-inset-left: clamp(2px, calc(var(--ecb-cw, 160px) * 0.025), 4px);
-  --ecb-inset-right: clamp(2px, calc(var(--ecb-cw, 160px) * 0.025), 4px);
-  border-radius: 12px;
-  text-align: center;
+  --ecb-inset-bottom: calc(var(--ecb-u) * 12);
+  --ecb-inset-left: 2px;
+  --ecb-inset-right: 2px;
+  border-radius: calc(var(--ecb-u) * 16);
+}
+
+.ecb-ext-surface::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - var(--ecb-u) * 26);
+  width: calc(var(--ecb-u) * 52);
+  height: calc(var(--ecb-u) * 13);
+  background: #ffe6d3;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  pointer-events: none;
+  z-index: 0;
 }

@@ -1,18 +1,19 @@
 /**
  * Sunny — soft yellow pill with chick head capped on top.
- * Top pad tracks head height so short messages don't leave a huge gap.
+ * Head and feet share one character unit so they stay in proportion.
  */
 .ecb-ext-frame {
-  --ecb-frame-pad-top: clamp(22px, calc(var(--ecb-cw, 160px) * 0.26), 42px);
+  --ecb-u-max: 1.2px;
+  --ecb-frame-pad-top: calc(var(--ecb-u) * 33);
   --ecb-frame-pad-left: 6px;
   --ecb-frame-pad-right: 6px;
-  --ecb-frame-pad-bottom: 4px;
+  --ecb-frame-pad-bottom: calc(var(--ecb-u) * 12);
 }
 
 .ecb-ext-surface {
   --ecb-inset-top: 2px;
-  border-radius: 999px;
-  text-align: center;
+  /* A full pill on one line; capped so tall messages keep their text inside. */
+  border-radius: 30px;
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--ecb-bg) 72%, transparent),
     0 0 0 2px color-mix(in srgb, var(--ecb-bg) 42%, transparent),

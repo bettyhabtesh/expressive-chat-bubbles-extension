@@ -1,16 +1,34 @@
 :root {
-  color-scheme: light;
-  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light dark;
+
+  --panel: #ffffff;
+  --chat: #ececf0; /* the conversation backdrop */
+  --plain: #dcdce2; /* an undecorated ChatGPT bubble */
+  --well: #ececf0;
+  --raised: #ffffff;
+  --ink: #1c1c22;
+  --ink-soft: #5f5f6b;
+
+  /* Critically damped spring for controls; a slight overshoot is left to the characters. */
+  --spring: linear(0, 0.18 8%, 0.47 19%, 0.72 31%, 0.88 45%, 0.96 60%, 0.99 78%, 1);
+
+  font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --panel: #2a2a2e;
+    --chat: #212121; /* ChatGPT's own dark background */
+    --plain: #3a3a3f;
+    --well: #1d1d20;
+    --raised: #46464d;
+    --ink: #f4f4f6;
+    --ink-soft: #b3b3bd;
+  }
 }
 
 html,
 body {
   margin: 0;
-  padding: 0;
-  min-width: 356px;
-  background: #fffafd;
-}
-
-#root {
-  margin: 0;
+  background: var(--panel);
 }

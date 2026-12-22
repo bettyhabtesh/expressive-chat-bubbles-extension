@@ -23,9 +23,11 @@
   /* Match the character theme's resolved content box (padding + shape insets). */
   padding: var(--ecb-site-pad-top) var(--ecb-site-pad-right)
     var(--ecb-site-pad-bottom) var(--ecb-site-pad-left) !important;
+  /* Room for character art that extends above and below the bubble. */
+  margin-top: var(--ecb-site-margin-top, 0px) !important;
+  margin-bottom: var(--ecb-site-margin-bottom, 0px) !important;
   width: fit-content !important;
   min-width: var(--ecb-site-min-width, 0px) !important;
-  max-width: min(100%, var(--ecb-site-max-width)) !important;
   height: auto !important;
   min-height: var(--ecb-site-min-height, 0px) !important;
   overflow: visible !important;
@@ -36,9 +38,16 @@
   font-weight: var(--ecb-site-font-weight);
   line-height: var(--ecb-site-line-height);
   letter-spacing: var(--ecb-site-letter-spacing);
-  text-align: var(--ecb-site-text-align);
   overflow-wrap: anywhere;
   word-break: break-word;
+}
+
+/*
+ * Width and text alignment follow ChatGPT's own rules: user bubbles keep the site's max-width,
+ * and assistant messages can fill the conversation column.
+ */
+[data-ecb-site-bubble="true"][data-ecb-site-side="incoming"] {
+  max-width: 100% !important;
 }
 
 /*
@@ -58,10 +67,4 @@
   background-color: transparent !important;
   box-shadow: none !important;
   border-color: transparent !important;
-}
-
-[data-ecb-site-turn="true"] {
-  /* Room for character art and tails that extend outside the bubble. */
-  margin-top: var(--ecb-site-turn-margin-top) !important;
-  margin-bottom: var(--ecb-site-turn-margin-bottom) !important;
 }

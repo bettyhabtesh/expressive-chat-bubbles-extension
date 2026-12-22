@@ -1,98 +1,22 @@
 /**
- * Fro — a soft cream bubble with the duck head peeking over the top edge.
- * The head sits in the behind layer so the bubble surface can mask its lower
- * body; only the top inset band is painted over it.
+ * Fro — a soft cream bubble with the duck standing behind its top edge.
  */
 .ecb-ext-frame {
-  --ecb-frame-pad-top: clamp(100px, calc(var(--ecb-cw, 160px) * 0.54), 118px);
-  --ecb-frame-pad-right: 8px;
-  --ecb-frame-pad-bottom: 14px;
-  --ecb-frame-pad-left: 8px;
-  --ecb-fro-tail-border: #e7a65a;
+  --ecb-u-min: 0.9px;
+  --ecb-u-max: 1.1px;
+  --ecb-frame-pad-top: calc(var(--ecb-u) * 78);
+  --ecb-frame-pad-right: 6px;
+  --ecb-frame-pad-bottom: 4px;
+  --ecb-frame-pad-left: 6px;
 }
 
 .ecb-ext-surface {
-  --ecb-inset-top: clamp(32px, calc(var(--ecb-cw, 160px) * 0.19), 40px);
-  --ecb-inset-right: 2px;
-  --ecb-inset-bottom: 2px;
-  --ecb-inset-left: 2px;
-
-  border-radius: 30px 34px 28px 32px / 32px 30px 34px 28px;
-  background-image:
-    radial-gradient(ellipse at 50% -8%, rgba(255, 255, 255, 0.9), transparent 58%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, transparent 44%),
-    var(--ecb-bg-image);
-  text-align: left;
+  --ecb-inset-top: 0px;
+  --ecb-inset-bottom: 0px;
+  border-radius: 28px;
 }
 
-.ecb-ext-content {
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.34);
-}
-
-/* Opaque top band that hides the lower part of the head and keeps the
-   bubble border continuous in front of the character. */
-.ecb-ext-surface::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  top: calc(-1 * var(--ecb-border-width));
-  left: calc(-1 * var(--ecb-border-width));
-  right: calc(-1 * var(--ecb-border-width));
-  height: calc(var(--ecb-inset-top) + var(--ecb-border-width) + 2px);
-  background: var(--ecb-bg);
-  background-image:
-    radial-gradient(ellipse at 50% -35%, rgba(255, 255, 255, 0.9), transparent 64%),
-    linear-gradient(180deg, #fffaf0 0%, #ffebc9 100%);
-  border: var(--ecb-border-width) solid var(--ecb-border-color);
-  border-bottom: 0;
-  border-radius: inherit;
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-  box-shadow: 0 7px 10px -9px rgba(96, 52, 20, 0.5);
-  pointer-events: none;
-}
-
-/* Soft rounded tail, tucked behind the message surface. */
-.ecb-ext-frame::after {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  bottom: calc(var(--ecb-frame-pad-bottom) - 14px);
-  left: calc(var(--ecb-frame-pad-left) + 26px);
-  width: 28px;
-  height: 24px;
-  background: var(--ecb-bg);
-  background-image: var(--ecb-bg-image);
-  border: var(--ecb-border-width) solid var(--ecb-fro-tail-border);
-  border-radius: 0 70% 60% 60%;
-  transform: rotate(14deg);
-  pointer-events: none;
-}
-
-.ecb-ext-root[data-ecb-side="outgoing"] .ecb-ext-frame::after {
-  left: auto;
-  right: calc(var(--ecb-frame-pad-right) + 26px);
-  transform: rotate(-14deg) scaleX(-1);
-}
-
-.ecb-ext-root[data-ecb-animated="true"] .ecb-fro-character {
-  transform-origin: 50% 100%;
-  filter: drop-shadow(0 6px 6px rgba(74, 42, 22, 0.18));
-  animation: ecb-fro-peek 4.8s ease-in-out infinite;
-}
-
-@keyframes ecb-fro-peek {
-  0%,
-  100% {
-    transform: translateX(-50%) translateY(0) rotate(-0.5deg);
-  }
-  50% {
-    transform: translateX(-50%) translateY(-3px) rotate(0.5deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ecb-ext-root[data-ecb-animated="true"] .ecb-fro-character {
-    animation: none;
-  }
+/* The head stands behind the bubble: hide whatever is below its top edge. */
+.ecb-ext-decorationLayerBehind {
+  clip-path: inset(-400px -400px calc(100% - 1px) -400px);
 }

@@ -1,4 +1,5 @@
 import type { BubbleStyle } from "../types";
+import { u } from "../utils/unit";
 import glamDiva from "@/assets/characters/glam-diva.png";
 
 /**
@@ -9,12 +10,12 @@ export const glamDivaStyle: BubbleStyle = {
   id: "glam-diva",
   name: "Glam Diva",
   shape: "glam-diva",
-  // animated: true,
+  animated: true,
   bubble: {
     background: "#47113a",
     color: "#fff6e2",
     padding: "14px 16px 16px",
-    minWidth: 196,
+    minWidth: 160,
     maxWidth: 320,
     fontFamily: 'Georgia, "Times New Roman", serif',
     fontWeight: 600,
@@ -25,16 +26,12 @@ export const glamDivaStyle: BubbleStyle = {
     {
       src: glamDiva,
       alt: "",
-      anchor: "top",
-      x: 0,
-      y: -130,
-      width: 152,
-      size: 0.68,
-      sizeMin: 106,
-      sizeMax: 152,
+      left: `calc(50% - ${u(52)})`,
+      top: u(-89),
+      width: u(104),
       zIndex: 6,
       flipOnOutgoing: false,
-      className: "ecb-gd-character",
+      className: "ecb-idle-bob ecb-pivot-bottom",
     },
   ],
 };

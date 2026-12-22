@@ -57,11 +57,6 @@ const INTEGRATION_CSS = `
   .ecb-ext-content {
     display: none;
   }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation: none !important;
-    }
-  }
 `;
 
 let sharedShadowCss: string | null = null;
@@ -82,17 +77,11 @@ function px(n: number): string {
   return `${Math.round(n * 100) / 100}px`;
 }
 
-function calcMax(a: string, b: string): string {
-  return `max(${a}, ${b})`;
-}
-
 export interface DecorateMessageOptions {
   style: BubbleStyle;
   side: BubbleSide;
   /** Website element that owns the visible message box (becomes the bubble host). */
   bubble: HTMLElement;
-  /** Optional outer turn element used for theme-aware message spacing. */
-  turn?: HTMLElement;
 }
 
 export interface MessageDecoration {
@@ -112,15 +101,11 @@ export interface MessageDecoration {
 export function decorateMessage(options: DecorateMessageOptions): MessageDecoration {
   let style = options.style;
   let side = options.side;
-  const animated = style.animated ?? false;
   const fuzzId = nextFuzzId();
   const bubble = options.bubble;
-  const turn = options.turn ?? bubble;
 
   const previousBubbleAttr = bubble.getAttribute("data-ecb-site-bubble");
-  const previousTurnAttr = turn.getAttribute("data-ecb-site-turn");
   bubble.setAttribute("data-ecb-site-bubble", "true");
-  if (turn !== bubble) turn.setAttribute("data-ecb-site-turn", "true");
 
   const overlay = document.createElement("div");
   overlay.className = "ecb-site-decor";
@@ -152,7 +137,8 @@ export function decorateMessage(options: DecorateMessageOptions): MessageDecorat
     root.dataset.ecbVariant = style.id;
     root.dataset.ecbShape = shape;
     root.dataset.ecbSide = side;
-    root.dataset.ecbAnimated = animated ? "true" : "false";
+    bubble.setAttribute("data-ecb-site-side", side);
+    root.dataset.ecbAnimated = style.animated ? "true" : "false";
     applyCssVars(root, surfaceToCssVars(style.bubble));
 
     if (shape === "sunny") {
@@ -219,20 +205,14 @@ export function decorateMessage(options: DecorateMessageOptions): MessageDecorat
     setVar(bubble, "--ecb-site-font-weight", surfaceCs.fontWeight);
     setVar(bubble, "--ecb-site-line-height", surfaceCs.lineHeight);
     setVar(bubble, "--ecb-site-letter-spacing", surfaceCs.letterSpacing);
-    setVar(bubble, "--ecb-site-text-align", surfaceCs.textAlign);
     const bubbleVars = surfaceToCssVars(style.bubble);
-    setVar(bubble, "--ecb-site-max-width", bubbleVars["--ecb-max-width"] ?? "320px");
     setVar(bubble, "--ecb-site-min-width", bubbleVars["--ecb-min-width"] ?? "0px");
     setVar(bubble, "--ecb-site-min-height", bubbleVars["--ecb-min-height"] ?? "0px");
 
-    if (turn !== bubble) {
-      setVar(turn, "--ecb-site-turn-margin-top", calcMax("0px", `${px(fTop - 8)}`));
-      setVar(
-        turn,
-        "--ecb-site-turn-margin-bottom",
-        calcMax("12px", px(fBottom + 12)),
-      );
-    }
+    // Reserve the overhang on the bubble itself. ChatGPT clips some wrappers
+    // around a message, so space added outside them would cut the art off.
+    setVar(bubble, "--ecb-site-margin-top", px(fTop + 4));
+    setVar(bubble, "--ecb-site-margin-bottom", px(fBottom + 6));
   };
 
   syncStructure();
@@ -254,6 +234,18 @@ export function decorateMessage(options: DecorateMessageOptions): MessageDecorat
     ro = new ResizeObserver(queueSync);
     ro.observe(bubble);
     ro.observe(surface);
+  }
+
+  // Only animate characters the user can see.
+  let io: IntersectionObserver | null = null;
+  if (typeof IntersectionObserver !== "undefined") {
+    io = new IntersectionObserver(
+      (entries) => {
+        root.dataset.ecbPaused = entries.at(-1)?.isIntersecting ? "false" : "true";
+      },
+      { rootMargin: "160px" },
+    );
+    io.observe(bubble);
   }
   window.addEventListener("resize", queueSync, { passive: true });
   queueSync();
@@ -283,6 +275,8 @@ export function decorateMessage(options: DecorateMessageOptions): MessageDecorat
     destroy() {
       ro?.disconnect();
       ro = null;
+      io?.disconnect();
+      io = null;
       window.removeEventListener("resize", queueSync);
       overlay.remove();
       for (const name of [
@@ -299,22 +293,17 @@ export function decorateMessage(options: DecorateMessageOptions): MessageDecorat
         "--ecb-site-font-weight",
         "--ecb-site-line-height",
         "--ecb-site-letter-spacing",
-        "--ecb-site-text-align",
-        "--ecb-site-max-width",
         "--ecb-site-min-width",
         "--ecb-site-min-height",
+        "--ecb-site-margin-top",
+        "--ecb-site-margin-bottom",
       ]) {
         bubble.style.removeProperty(name);
       }
+      bubble.removeAttribute("data-ecb-site-side");
       if (previousBubbleAttr == null) bubble.removeAttribute("data-ecb-site-bubble");
       else bubble.setAttribute("data-ecb-site-bubble", previousBubbleAttr);
 
-      if (turn !== bubble) {
-        turn.style.removeProperty("--ecb-site-turn-margin-top");
-        turn.style.removeProperty("--ecb-site-turn-margin-bottom");
-        if (previousTurnAttr == null) turn.removeAttribute("data-ecb-site-turn");
-        else turn.setAttribute("data-ecb-site-turn", previousTurnAttr);
-      }
     },
   };
 }

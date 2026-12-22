@@ -1,9 +1,11 @@
 import type { BubbleStyle } from "../types";
+import { u } from "../utils/unit";
+import chickFoot from "@/assets/characters/chick-foot.svg";
 import chickFace from "@/assets/characters/chick-face.png";
 
 /**
  * Sunny — cheerful chick: yellow pill body + fuzzy head capped on top.
- * Head width tracks the body, with a floor so tiny messages still read as a chick.
+ * Text is dark brown: white on this yellow is too faint to read.
  */
 export const sunnyStyle: BubbleStyle = {
   id: "sunny",
@@ -12,7 +14,7 @@ export const sunnyStyle: BubbleStyle = {
   animated: true,
   bubble: {
     background: "#ffce00",
-    color: "#ffffff",
+    color: "#553300",
     borderRadius: "999px",
     padding: "12px 22px",
     minWidth: 56,
@@ -22,16 +24,34 @@ export const sunnyStyle: BubbleStyle = {
   },
   decorations: [
     {
+      src: chickFoot,
+      alt: "",
+      left: `calc(50% - ${u(22)})`,
+      bottom: u(-10),
+      width: u(17),
+      zIndex: 0,
+      mirrorOnOutgoing: false,
+      flipOnOutgoing: false,
+    },
+    {
+      src: chickFoot,
+      alt: "",
+      right: `calc(50% - ${u(22)})`,
+      bottom: u(-10),
+      width: u(17),
+      zIndex: 0,
+      mirrorOnOutgoing: false,
+      flipOnOutgoing: false,
+    },
+    {
       src: chickFace,
       alt: "",
-      anchor: "top",
-      x: 0,
-      y: -36,
-      width: 78,
-      size: 0.5,
-      sizeMin: 40,
-      sizeMax: 88,
+      left: `calc(50% - ${u(37)})`,
+      top: u(-30.5),
+      width: u(74),
       zIndex: 4,
+      flipOnOutgoing: false,
+      className: "ecb-idle-breathe ecb-pivot-bottom",
     },
   ],
 };

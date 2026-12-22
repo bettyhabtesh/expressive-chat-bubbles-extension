@@ -1,4 +1,5 @@
 import type { BubbleStyle } from "../types";
+import { u } from "../utils/unit";
 import foxLeftEar from "@/assets/characters/fox-left-ear.png";
 import foxRightEar from "@/assets/characters/fox-right-ear.png";
 import foxLeftMuzzle from "@/assets/characters/fox-left-muzzle.png";
@@ -6,8 +7,8 @@ import foxRightMuzzle from "@/assets/characters/fox-right-muzzle.png";
 import foxNose from "@/assets/characters/fox-nose.png";
 
 /**
- * Pox — fox face. Ears and muzzle share a similar rate so the silhouette
- * stays coordinated; the nose is a smaller detail with a lower floor.
+ * Pox — fox face. Ears, cheeks and nose share one character unit so the
+ * face stays coordinated at any size.
  */
 export const poxStyle: BubbleStyle = {
   id: "pox",
@@ -28,58 +29,54 @@ export const poxStyle: BubbleStyle = {
     {
       src: foxLeftEar,
       alt: "",
-      left: 2,
-      top: -24,
-      width: 26,
-      size: 0.17,
-      sizeMin: 14,
-      sizeMax: 26,
+      left: u(3),
+      top: u(-25),
+      width: u(28),
       zIndex: 2,
+      mirrorOnOutgoing: false,
+      flipOnOutgoing: false,
+      className: "ecb-idle-flick ecb-pivot-bottom",
     },
     {
       src: foxRightEar,
       alt: "",
-      right: 2,
-      top: -24,
-      width: 26,
-      size: 0.17,
-      sizeMin: 14,
-      sizeMax: 26,
+      right: u(3),
+      top: u(-25),
+      width: u(28),
       zIndex: 2,
+      mirrorOnOutgoing: false,
+      flipOnOutgoing: false,
+      className: "ecb-idle-flick ecb-pivot-bottom",
     },
     {
       src: foxLeftMuzzle,
       alt: "",
-      left: -12,
-      bottom: -12,
-      width: 28,
-      size: 0.19,
-      sizeMin: 15,
-      sizeMax: 28,
+      left: u(-11),
+      bottom: u(-11),
+      width: u(28),
       zIndex: 2,
+      mirrorOnOutgoing: false,
+      flipOnOutgoing: false,
     },
     {
       src: foxRightMuzzle,
       alt: "",
-      right: -12,
-      bottom: -12,
-      width: 28,
-      size: 0.19,
-      sizeMin: 15,
-      sizeMax: 28,
+      right: u(-11),
+      bottom: u(-11),
+      width: u(28),
       zIndex: 2,
+      mirrorOnOutgoing: false,
+      flipOnOutgoing: false,
     },
     {
       src: foxNose,
       alt: "",
-      anchor: "bottom",
-      x: 0,
-      y: 6,
-      width: 14,
-      size: 0.08,
-      sizeMin: 8,
-      sizeMax: 14,
+      left: `calc(50% - ${u(8)})`,
+      bottom: u(-5),
+      width: u(16),
       zIndex: 3,
+      mirrorOnOutgoing: false,
+      flipOnOutgoing: false,
     },
   ],
 };

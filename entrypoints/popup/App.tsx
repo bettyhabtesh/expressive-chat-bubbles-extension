@@ -1,110 +1,85 @@
-import { useEffect, useMemo, useState } from "react";
-import { listBubbleStyles } from "@/src/bubbles/themes/registry";
-import type { BubbleStyle } from "@/src/bubbles/types";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { getBubbleStyle, listBubbleStyles } from "@/src/bubbles/themes/registry";
+import type { BubbleSide } from "@/src/bubbles/types";
 import {
   getSettings,
   saveSettings,
   subscribeSettings,
   type ExtensionSettings,
 } from "@/src/settings/storage";
+import { Bubble, Fit } from "./Bubble";
 import "./App.css";
-
-type SelectorKey = "outgoingTheme" | "incomingTheme";
 
 const styles = listBubbleStyles();
 
-function previewImage(style: BubbleStyle): string | undefined {
-  return style.decorations.find((d) => d.src)?.src;
+const THEME_KEY = { incoming: "incomingTheme", outgoing: "outgoingTheme" } as const;
+
+/** Ordered top to bottom, like the conversation. */
+const SIDES: { side: BubbleSide; label: string; sample: string }[] = [
+  { side: "outgoing", label: "You", sample: "Any plans for Saturday?" },
+  { side: "incoming", label: "ChatGPT", sample: "A picnic, if it stays sunny!" },
+];
+/** Ordered left to right, matching where each bubble sits. */
+const TABS = [SIDES[1]!, SIDES[0]!];
+
+/** Arrow-key movement for a radio group; returns the index to select. */
+function nextIndex(event: KeyboardEvent, index: number, count: number, columns: number) {
+  const step: Record<string, number> = {
+    ArrowRight: 1,
+    ArrowLeft: -1,
+    ArrowDown: columns,
+    ArrowUp: -columns,
+  };
+  const delta = step[event.key];
+  if (delta == null) return null;
+  event.preventDefault();
+  return (index + delta + count) % count;
 }
 
-function ToggleRow({
-  label,
-  description,
-  checked,
-  disabled,
-  onChange,
+function Conversation({
+  settings,
+  on,
+  editing,
+  onEdit,
 }: {
-  label: string;
-  description: string;
-  checked: boolean;
-  disabled?: boolean;
-  onChange: (checked: boolean) => void;
+  settings: ExtensionSettings;
+  on: boolean;
+  editing: BubbleSide;
+  onEdit: (side: BubbleSide) => void;
 }) {
   return (
-    <label className={`ecb-toggle-row${disabled ? " is-disabled" : ""}`}>
-      <span className="ecb-toggle-copy">
-        <span className="ecb-toggle-label">{label}</span>
-        <span className="ecb-toggle-desc">{description}</span>
-      </span>
-      <input
-        type="checkbox"
-        className="ecb-toggle-input"
-        checked={checked}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-      <span className="ecb-toggle-track" aria-hidden="true">
-        <span className="ecb-toggle-thumb" />
-      </span>
-    </label>
-  );
-}
-
-function CharacterPicker({
-  title,
-  subtitle,
-  selectedId,
-  disabled,
-  onSelect,
-}: {
-  title: string;
-  subtitle: string;
-  selectedId: string;
-  disabled: boolean;
-  onSelect: (id: string) => void;
-}) {
-  return (
-    <section className={`ecb-picker${disabled ? " is-disabled" : ""}`}>
-      <div className="ecb-picker-head">
-        <h2>{title}</h2>
-        <p>{subtitle}</p>
-      </div>
-      <div className="ecb-character-grid" role="radiogroup" aria-label={title}>
-        {styles.map((style) => {
-          const active = style.id === selectedId;
-          const image = previewImage(style);
+    <div className="stage">
+      <Fit fill>
+        {SIDES.map(({ side, label, sample }) => {
+          const style = getBubbleStyle(settings[THEME_KEY[side]])!;
           return (
             <button
-              key={style.id}
+              key={side}
               type="button"
-              role="radio"
-              aria-checked={active}
-              disabled={disabled}
-              className={`ecb-character-card${active ? " is-active" : ""}`}
-              onClick={() => onSelect(style.id)}
-              title={style.name}
+              className={`line line-${side}`}
+              disabled={!on}
+              aria-label={`Change the ${label} bubble, now ${style.name}`}
+              aria-pressed={editing === side}
+              onClick={() => onEdit(side)}
             >
-              <span
-                className="ecb-character-art"
-                style={{ backgroundColor: style.bubble.background }}
-              >
-                {image ? (
-                  <img src={image} alt="" draggable={false} />
-                ) : (
-                  <span className="ecb-character-fallback">{style.name.slice(0, 1)}</span>
-                )}
-              </span>
-              <span className="ecb-character-name">{style.name}</span>
+              {on ? (
+                <Bubble key={style.id} style={style} side={side} message={sample} />
+              ) : (
+                <span className="plain">{sample}</span>
+              )}
             </button>
           );
         })}
-      </div>
-    </section>
+      </Fit>
+    </div>
   );
 }
 
 function App() {
   const [settings, setSettings] = useState<ExtensionSettings | null>(null);
+  const [editing, setEditing] = useState<BubbleSide>("outgoing");
+  const tabs = useRef<HTMLDivElement>(null);
+  const grid = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let alive = true;
@@ -120,75 +95,98 @@ function App() {
     };
   }, []);
 
-  const current = useMemo(() => settings, [settings]);
+  if (!settings) return <main className="popup" aria-busy="true" />;
+
+  const on = settings.enabled && Boolean(settings.sites.chatgpt);
+  const selectedId = settings[THEME_KEY[editing]];
 
   const update = (patch: Partial<ExtensionSettings>) => {
-    setSettings((prev) => (prev ? { ...prev, ...patch } : prev));
+    setSettings({ ...settings, ...patch });
     void saveSettings(patch);
   };
 
-  const updateSite = (enabled: boolean) => {
-    setSettings((prev) =>
-      prev ? { ...prev, sites: { ...prev.sites, chatgpt: enabled } } : prev,
-    );
-    void saveSettings({ sites: { chatgpt: enabled } });
-  };
+  // ChatGPT is the only supported site, so one switch covers both settings.
+  const toggle = (next: boolean) =>
+    update(next ? { enabled: true, sites: { ...settings.sites, chatgpt: true } } : { enabled: false });
 
-  const selectTheme = (key: SelectorKey, id: string) => {
-    update({ [key]: id } as Partial<ExtensionSettings>);
-  };
-
-  const siteEnabled = Boolean(current?.enabled && current?.sites.chatgpt);
+  const pick = (id: string) => update({ [THEME_KEY[editing]]: id });
 
   return (
-    <main className="ecb-popup">
-      <header className="ecb-header">
-        <span className="ecb-badge" aria-hidden="true">✦</span>
-        <div>
-          <h1>Expressive Chat Bubbles</h1>
-          <p>Pick a character for each side of the conversation.</p>
-        </div>
+    <main className={`popup${on ? "" : " is-off"}`}>
+      <header className="bar">
+        <h1>Chat bubbles</h1>
+        <label className="switch">
+          <span>{on ? "On" : "Off"}</span>
+          <input
+            type="checkbox"
+            role="switch"
+            aria-label="Show character bubbles on ChatGPT"
+            checked={on}
+            onChange={(event) => toggle(event.target.checked)}
+          />
+          <span className="switch-track" aria-hidden="true" />
+        </label>
       </header>
 
-      {!current ? (
-        <p className="ecb-loading">Loading settings…</p>
-      ) : (
-        <>
-          <div className="ecb-switches">
-            <ToggleRow
-              label="Extension enabled"
-              description="Master switch for all character decorations"
-              checked={current.enabled}
-              onChange={(enabled) => update({ enabled })}
-            />
-            <ToggleRow
-              label="ChatGPT"
-              description="Decorate messages on chatgpt.com"
-              checked={Boolean(current.sites.chatgpt)}
-              disabled={!current.enabled}
-              onChange={updateSite}
-            />
-          </div>
+      <Conversation settings={settings} on={on} editing={editing} onEdit={setEditing} />
 
-          <CharacterPicker
-            title="Your messages"
-            subtitle="Outgoing character"
-            selectedId={current.outgoingTheme}
-            disabled={!siteEnabled}
-            onSelect={(id) => selectTheme("outgoingTheme", id)}
-          />
+      <div
+        ref={tabs}
+        className="tabs"
+        data-side={editing}
+        role="radiogroup"
+        aria-label="Whose bubble to change"
+      >
+        {TABS.map(({ side, label }, index) => (
+          <button
+            key={side}
+            type="button"
+            role="radio"
+            aria-checked={editing === side}
+            tabIndex={editing === side ? 0 : -1}
+            disabled={!on}
+            onClick={() => setEditing(side)}
+            onKeyDown={(event) => {
+              const next = nextIndex(event, index, TABS.length, 1);
+              if (next == null) return;
+              setEditing(TABS[next]!.side);
+              tabs.current?.querySelectorAll("button")[next]?.focus();
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
-          <CharacterPicker
-            title="ChatGPT responses"
-            subtitle="Incoming character"
-            selectedId={current.incomingTheme}
-            disabled={!siteEnabled}
-            onSelect={(id) => selectTheme("incomingTheme", id)}
-          />
-
-          <p className="ecb-footer">Settings save automatically.</p>
-        </>
-      )}
+      <div ref={grid} className="grid" role="radiogroup" aria-label="Character">
+        {styles.map((style, index) => {
+          const selected = style.id === selectedId;
+          return (
+            <button
+              key={style.id}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              aria-label={style.name}
+              tabIndex={selected ? 0 : -1}
+              disabled={!on}
+              className="tile"
+              onClick={() => pick(style.id)}
+              onKeyDown={(event) => {
+                const next = nextIndex(event, index, styles.length, 3);
+                if (next == null) return;
+                pick(styles[next]!.id);
+                grid.current?.querySelectorAll("button")[next]?.focus();
+              }}
+            >
+              <Fit>
+                <Bubble style={style} side="incoming" message="Hi" />
+              </Fit>
+              <span className="tile-name">{style.name}</span>
+            </button>
+          );
+        })}
+      </div>
     </main>
   );
 }

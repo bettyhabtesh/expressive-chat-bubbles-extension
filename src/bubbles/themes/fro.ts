@@ -1,4 +1,5 @@
 import type { BubbleStyle } from "../types";
+import { u } from "../utils/unit";
 import froHead from "@/assets/characters/fro-head.svg";
 
 /**
@@ -10,13 +11,13 @@ export const froStyle: BubbleStyle = {
   id: "fro",
   name: "Fro",
   shape: "fro",
-  // animated: true,
+  animated: true,
   bubble: {
     background: "#ffe9c7",
     color: "#4a2a16",
     borderWidth: "2px",
     padding: "14px 18px 16px",
-    minWidth: 208,
+    minWidth: 150,
     maxWidth: 300,
     fontWeight: 600,
     fontSize: 15,
@@ -25,16 +26,12 @@ export const froStyle: BubbleStyle = {
     {
       src: froHead,
       alt: "",
-      anchor: "top",
-      x: 0,
-      y: -120,
-      width: 132,
-      size: 0.6,
-      sizeMin: 108,
-      sizeMax: 108,
+      left: `calc(50% - ${u(42)})`,
+      top: u(-77),
+      width: u(84),
       zIndex: 0,
       flipOnOutgoing: false,
-      className: "ecb-fro-character",
+      className: "ecb-idle-bob ecb-pivot-bottom",
     },
   ],
 };

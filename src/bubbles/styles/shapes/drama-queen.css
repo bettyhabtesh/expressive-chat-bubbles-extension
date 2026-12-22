@@ -1,157 +1,64 @@
 /**
- * Drama Queen — a cherry-coral heart-cloud with a layered pink/red rim,
- * a curved message tail and the crying character leaning over the upper-left
- * edge. The composition mirrors for outgoing messages; her face never flips.
+ * Drama Queen — a glossy cherry bubble the crying character is draped over.
+ * The composition mirrors for outgoing messages; her face never flips.
  */
 .ecb-ext-frame {
-  --ecb-frame-pad-top: clamp(58px, calc(var(--ecb-cw, 160px) * 0.44), 92px);
-  --ecb-frame-pad-right: clamp(8px, calc(var(--ecb-cw, 160px) * 0.05), 14px);
-  --ecb-frame-pad-bottom: clamp(12px, calc(var(--ecb-cw, 160px) * 0.07), 18px);
-  --ecb-frame-pad-left: clamp(30px, calc(var(--ecb-cw, 160px) * 0.17), 38px);
-  --ecb-dq-tail-border: #b3123f;
+  --ecb-u-min: 0.9px;
+  --ecb-u-max: 1.15px;
+  --ecb-frame-pad-top: calc(var(--ecb-u) * 70);
+  --ecb-frame-pad-right: 10px;
+  --ecb-frame-pad-bottom: 4px;
+  --ecb-frame-pad-left: 10px;
 }
 
 .ecb-ext-surface {
-  --ecb-inset-top: clamp(40px, calc(var(--ecb-cw, 160px) * 0.28), 56px);
-  --ecb-inset-right: 8px;
-  --ecb-inset-bottom: 6px;
-  --ecb-inset-left: 10px;
-
-  border-radius: 78px 54px 66px 42px / 62px 72px 56px 66px;
-  background-image:
-    radial-gradient(circle at 18% 4%, rgba(255, 255, 255, 0.44), transparent 30%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, transparent 42%),
-    var(--ecb-bg-image);
-  text-align: left;
-}
-
-.ecb-ext-content {
-  text-shadow: 0 1px 2px rgba(83, 6, 31, 0.42);
+  /* Room for the arm and feet that hang over the edge. */
+  --ecb-inset-top: calc(var(--ecb-u) * 18);
+  --ecb-inset-right: 4px;
+  --ecb-inset-bottom: 2px;
+  --ecb-inset-left: 4px;
+  border-radius: 34px;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, transparent 56px);
 }
 
 /* Inner glossy rim. */
 .ecb-ext-surface::before {
   content: "";
   position: absolute;
-  inset: 6px;
-  border: 2px solid rgba(255, 225, 233, 0.62);
-  border-radius: inherit;
+  inset: 5px;
+  border: 1.5px solid rgba(255, 225, 233, 0.6);
+  border-radius: 29px;
   pointer-events: none;
   z-index: 1;
 }
 
-/* A tear sliding down the side opposite the character. */
-.ecb-ext-surface::after {
-  content: "";
-  position: absolute;
-  top: clamp(16px, calc(var(--ecb-cw, 160px) * 0.12), 26px);
-  right: clamp(14px, calc(var(--ecb-cw, 160px) * 0.1), 20px);
-  width: 9px;
-  height: 13px;
-  background: linear-gradient(180deg, #fff6f8 0%, #ffd0dd 58%, #ff8fab 100%);
-  border-radius: 60% 60% 60% 0;
-  box-shadow:
-    -12px 17px 0 -3px rgba(255, 214, 225, 0.64),
-    0 1px 2px rgba(83, 6, 31, 0.28);
-  transform: rotate(-24deg);
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* Little hearts clustered against the upper rim. */
+/* Little hearts on the corner opposite the character. */
 .ecb-ext-frame::before {
   content: "♥";
   position: absolute;
-  top: calc(var(--ecb-frame-pad-top) + 6px);
-  right: calc(var(--ecb-frame-pad-right) + 16px);
+  top: calc(var(--ecb-frame-pad-top) - 5px);
+  right: calc(var(--ecb-frame-pad-right) + 18px);
   color: #ffe3ea;
   font-family: Georgia, serif;
   font-size: 15px;
   line-height: 1;
-  text-shadow:
-    15px 10px 0 #ff9ab5,
-    0 0 10px rgba(255, 255, 255, 0.45);
+  text-shadow: 14px 9px 0 #ff9ab5;
   pointer-events: none;
   z-index: 3;
 }
 
-/* Curved tail tucked behind the message surface. */
-.ecb-ext-frame::after {
-  content: "";
-  position: absolute;
-  bottom: calc(var(--ecb-frame-pad-bottom) - 14px);
-  left: calc(var(--ecb-frame-pad-left) + 24px);
-  width: 30px;
-  height: 26px;
-  background: var(--ecb-bg);
-  background-image: var(--ecb-bg-image);
-  border: 3px solid var(--ecb-dq-tail-border);
-  border-radius: 0 70% 60% 60%;
-  transform: rotate(18deg);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.ecb-ext-root[data-ecb-side="outgoing"] .ecb-ext-frame {
-  --ecb-frame-pad-right: clamp(30px, calc(var(--ecb-cw, 160px) * 0.17), 38px);
-  --ecb-frame-pad-left: clamp(8px, calc(var(--ecb-cw, 160px) * 0.05), 14px);
-}
-
-.ecb-ext-root[data-ecb-side="outgoing"] .ecb-ext-surface {
-  border-radius: 54px 78px 42px 66px / 72px 62px 66px 56px;
-}
-
 .ecb-ext-root[data-ecb-side="outgoing"] .ecb-ext-frame::before {
   right: auto;
-  left: calc(var(--ecb-frame-pad-left) + 16px);
-  text-shadow:
-    -15px 10px 0 #ff9ab5,
-    0 0 10px rgba(255, 255, 255, 0.45);
-}
-
-.ecb-ext-root[data-ecb-side="outgoing"] .ecb-ext-surface::after {
-  right: auto;
-  left: clamp(14px, calc(var(--ecb-cw, 160px) * 0.1), 20px);
-  transform: rotate(24deg) scaleX(-1);
-}
-
-.ecb-ext-root[data-ecb-side="outgoing"] .ecb-ext-frame::after {
-  left: auto;
-  right: calc(var(--ecb-frame-pad-right) + 24px);
-  transform: rotate(-18deg) scaleX(-1);
-}
-
-.ecb-ext-root[data-ecb-animated="true"] .ecb-dq-character {
-  animation: ecb-dq-teeter 4.2s ease-in-out infinite;
+  left: calc(var(--ecb-frame-pad-left) + 18px);
+  text-shadow: -14px 9px 0 #ff9ab5;
 }
 
 .ecb-ext-root[data-ecb-animated="true"] .ecb-ext-frame::before {
   animation: ecb-dq-heartbeat 3s ease-in-out infinite;
 }
 
-@keyframes ecb-dq-teeter {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-1deg);
-  }
-  50% {
-    transform: translateY(3px) rotate(1.4deg);
-  }
-}
-
 @keyframes ecb-dq-heartbeat {
-  0%,
-  100% {
-    opacity: 0.72;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ecb-ext-root[data-ecb-animated="true"] .ecb-dq-character,
-  .ecb-ext-root[data-ecb-animated="true"] .ecb-ext-frame::before {
-    animation: none;
-  }
+  0%, 40%, 100% { scale: 1; }
+  12%, 30% { scale: 1.22; }
+  20% { scale: 1.02; }
 }

@@ -1,26 +1,27 @@
 /**
- * Bubu — dark olive capsule with character peeking from the top-left.
- * Top/left overflow tracks the character's live size.
+ * Bubu — dark olive capsule with the character leaning over the top corner
+ * and a foot tucked under the same side.
  */
 .ecb-ext-frame {
-  --ecb-frame-pad-top: clamp(24px, calc(var(--ecb-cw, 160px) * 0.28), 40px);
-  --ecb-frame-pad-left: clamp(10px, calc(var(--ecb-cw, 160px) * 0.11), 16px);
+  --ecb-u-max: 1.15px;
+  --ecb-frame-pad-top: calc(var(--ecb-u) * 38);
+  --ecb-frame-pad-left: calc(var(--ecb-u) * 12);
   --ecb-frame-pad-right: 4px;
-  --ecb-frame-pad-bottom: clamp(6px, calc(var(--ecb-cw, 160px) * 0.06), 10px);
+  --ecb-frame-pad-bottom: calc(var(--ecb-u) * 11);
 }
 
 .ecb-ext-surface {
-  --ecb-inset-left: clamp(12px, calc(var(--ecb-cw, 160px) * 0.14), 22px);
-  --ecb-inset-top: 2px;
+  --ecb-inset-left: calc(var(--ecb-u) * 20);
+  --ecb-inset-top: calc(var(--ecb-u) * 3);
   border-radius: 26px;
 }
 
 .ecb-ext-root[data-ecb-side="outgoing"] .ecb-ext-frame {
   --ecb-frame-pad-left: 4px;
-  --ecb-frame-pad-right: clamp(10px, calc(var(--ecb-cw, 160px) * 0.11), 16px);
+  --ecb-frame-pad-right: calc(var(--ecb-u) * 12);
 }
 
 .ecb-ext-root[data-ecb-side="outgoing"] .ecb-ext-surface {
   --ecb-inset-left: 0px;
-  --ecb-inset-right: clamp(12px, calc(var(--ecb-cw, 160px) * 0.14), 22px);
+  --ecb-inset-right: calc(var(--ecb-u) * 20);
 }

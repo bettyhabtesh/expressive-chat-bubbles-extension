@@ -1,10 +1,11 @@
 import type { BubbleStyle } from "../types";
+import { u } from "../utils/unit";
 import bubu from "@/assets/characters/bubu.png";
 import bubuLeg from "@/assets/characters/labubu-left-leg.png";
 
 /**
  * Bubu — quirky character peeking over a dark olive bubble.
- * Head keeps a recognizability floor; paw/leg details scale faster.
+ * All parts are sized in character units so they stay in proportion.
  */
 export const bubuStyle: BubbleStyle = {
   id: "bubu",
@@ -25,37 +26,29 @@ export const bubuStyle: BubbleStyle = {
     {
       src: bubu,
       alt: "",
-      left: -10,
-      top: -38,
-      width: 48,
-      size: 0.32,
-      sizeMin: 28,
-      sizeMax: 48,
+      left: u(-10),
+      top: u(-36),
+      width: u(42),
       zIndex: 4,
+      className: "ecb-idle-bob ecb-pivot-bottom",
     },
     {
       src: bubuLeg,
       alt: "",
-      left: 35,
-      top: -4,
-      width: 16,
-      size: 0.1,
-      sizeMin: 8,
-      sizeMax: 16,
-      zIndex: 5,
+      left: u(30),
+      top: u(-9),
+      width: u(12),
       rotate: 28,
+      zIndex: 5,
     },
     {
       src: bubuLeg,
       alt: "",
-      left: -2,
-      bottom: -8,
-      width: 14,
-      size: 0.085,
-      sizeMin: 7,
-      sizeMax: 14,
-      zIndex: 0,
+      left: u(22),
+      bottom: u(-10),
+      width: u(12),
       rotate: 8,
+      zIndex: 0,
     },
   ],
 };

@@ -34,6 +34,7 @@ const ASSISTANT_CONTENT_SELECTORS = [
   '[data-markdown-text-style="assistant-message"]',
 ];
 
+const DECORATED_HOST_SELECTOR = '[data-ecb-site-bubble="true"]';
 const IGNORED_SELECTOR = ".ecb-site-decor, [data-ecb-site-decor]";
 
 function isExtensionNode(el: Element): boolean {
@@ -123,6 +124,8 @@ function identityKey(el: HTMLElement, role: MessageRole, index: number): string 
   ];
   for (const attr of attrKeys) {
     const value = el.getAttribute(attr);
+    // This test ID is shared by every user message, so it identifies none.
+    if (attr === "data-testid" && value === "user-message") continue;
     if (value) return `${role}:${attr}=${value}`;
   }
   const turn = el.closest<HTMLElement>(TURN_ROOT_SELECTOR);
@@ -166,6 +169,12 @@ export function findBubbleHost(
   const selectors =
     role === "outgoing" ? USER_CONTENT_SELECTORS : ASSISTANT_CONTENT_SELECTORS;
   const content = firstVisible(roleEl, selectors) ?? roleEl;
+
+  // Keep an already decorated host. Decorating makes its background
+  // transparent, so the painted-background search below would pick a different
+  // element on the next sync and endlessly destroy/recreate the bubble.
+  const decorated = content.closest<HTMLElement>(DECORATED_HOST_SELECTOR);
+  if (decorated && roleEl.contains(decorated)) return { bubble: decorated, content };
 
   if (role === "outgoing") {
     // 1) Prefer the innermost ancestor of the text that actually paints the
@@ -221,6 +230,7 @@ export function findTurnRoot(roleEl: HTMLElement): HTMLElement {
 export function discoverChatGptMessages(root: ParentNode = document): DetectedMessage[] {
   const roleEls = dedupeNested(collectRoleElements(root));
   const messages: DetectedMessage[] = [];
+  const keyCounts = new Map<string, number>();
 
   roleEls.forEach((roleEl, index) => {
     const role = roleFromElement(roleEl);
@@ -228,8 +238,13 @@ export function discoverChatGptMessages(root: ParentNode = document): DetectedMe
     if (!isVisible(roleEl)) return;
 
     const { bubble, content } = findBubbleHost(roleEl, role);
+    // One turn can hold several messages; keep their keys distinct so they
+    // don't replace each other's decoration on every sync.
+    const baseKey = identityKey(roleEl, role, index);
+    const seen = keyCounts.get(baseKey) ?? 0;
+    keyCounts.set(baseKey, seen + 1);
     messages.push({
-      key: identityKey(roleEl, role, index),
+      key: seen === 0 ? baseKey : `${baseKey}#${seen}`,
       role,
       bubble,
       content,

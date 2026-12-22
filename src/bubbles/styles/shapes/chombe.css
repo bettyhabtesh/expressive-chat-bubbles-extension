@@ -1,41 +1,19 @@
 /**
- * Chombe — pig silhouette.
- * Insets and overflow pads track --ecb-cw so a short "Hi!" does not keep
- * large-bubble padding around a tiny body.
+ * Chombe — pig silhouette. Face, ears, legs and tail are placed in character
+ * units (--ecb-u), so they grow with the body and keep their arrangement.
  */
 .ecb-ext-frame {
-  --ecb-frame-pad-top: clamp(12px, calc(var(--ecb-cw, 160px) * 0.14), 24px);
-  --ecb-frame-pad-right: clamp(14px, calc(var(--ecb-cw, 160px) * 0.16), 28px);
-  --ecb-frame-pad-bottom: clamp(10px, calc(var(--ecb-cw, 160px) * 0.1), 18px);
-  --ecb-frame-pad-left: clamp(18px, calc(var(--ecb-cw, 160px) * 0.22), 36px);
+  --ecb-u-max: 1.8px;
+  --ecb-frame-pad-top: calc(var(--ecb-u) * 18);
+  --ecb-frame-pad-right: calc(var(--ecb-u) * 24);
+  --ecb-frame-pad-bottom: calc(var(--ecb-u) * 13);
+  --ecb-frame-pad-left: calc(var(--ecb-u) * 17);
 }
 
 .ecb-ext-surface {
-  --ecb-inset-left: clamp(16px, calc(var(--ecb-cw, 160px) * 0.2), 34px);
-  --ecb-inset-right: clamp(6px, calc(var(--ecb-cw, 160px) * 0.07), 12px);
-  --ecb-inset-top: clamp(2px, calc(var(--ecb-cw, 160px) * 0.025), 4px);
-  --ecb-inset-bottom: clamp(3px, calc(var(--ecb-cw, 160px) * 0.035), 6px);
-  border-radius: 52px 46px 42px 36px;
-  text-align: center;
-}
-
-.ecb-ext-surface::before,
-.ecb-ext-surface::after {
-  content: "";
-  position: absolute;
-  bottom: calc(-1 * clamp(7px, calc(var(--ecb-cw, 160px) * 0.07), 12px));
-  width: clamp(8px, calc(var(--ecb-cw, 160px) * 0.075), 12px);
-  height: clamp(8px, calc(var(--ecb-cw, 160px) * 0.075), 12px);
-  background: var(--ecb-bg);
-  border-radius: 3px 3px 2px 2px;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.ecb-ext-surface::before {
-  left: 30%;
-}
-
-.ecb-ext-surface::after {
-  right: 30%;
+  --ecb-inset-left: calc(var(--ecb-u) * 16);
+  --ecb-inset-right: calc(var(--ecb-u) * 6);
+  --ecb-inset-top: calc(var(--ecb-u) * 4);
+  --ecb-inset-bottom: calc(var(--ecb-u) * 4);
+  border-radius: calc(var(--ecb-u) * 36);
 }

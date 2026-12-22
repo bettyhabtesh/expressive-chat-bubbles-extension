@@ -1,13 +1,16 @@
 import type { BubbleStyle } from "../types";
+import { u } from "../utils/unit";
 import pigSnout from "@/assets/characters/pig-snout.png";
-import pigEar from "@/assets/characters/pig-ear.png";
+import pigEar from "@/assets/characters/pig-ear.svg";
+import pigLeg from "@/assets/characters/pig-leg.svg";
 import pigEye from "@/assets/characters/pig-eye.png";
 import pigTail from "@/assets/characters/pig-tail.png";
 
 /**
  * Chombe — playful pig silhouette.
- * Snout is the primary silhouette (higher minimum); ear tracks it;
- * eye and tail are details that scale more aggressively on small bubbles.
+ * All parts are sized in character units. The face stays near the top of tall
+ * messages and the legs stay near the corners. Seen from the side,
+ * so there is one front leg and one back leg.
  * The pig keeps facing left on outgoing messages, toward the conversation,
  * instead of being mirrored to face the screen edge.
  */
@@ -28,58 +31,69 @@ export const chombeStyle: BubbleStyle = {
   },
   decorations: [
     {
-      src: pigSnout,
+      src: pigLeg,
       alt: "",
-      anchor: "left",
-      x: -16,
-      y: 4,
-      width: 22,
-      size: 0.15,
-      sizeMin: 10,
-      sizeMax: 22,
-      zIndex: 3,
+      left: `min(${u(40)}, 22%)`,
+      bottom: u(-11),
+      width: u(15),
+      height: u(17),
+      zIndex: 0,
       mirrorOnOutgoing: false,
       flipOnOutgoing: false,
     },
     {
-      src: pigEar,
+      src: pigLeg,
       alt: "",
-      left: 18,
-      top: -10,
-      width: 30,
-      size: 0.2,
-      sizeMin: 14,
-      sizeMax: 30,
-      zIndex: -1,
-      mirrorOnOutgoing: false,
-      flipOnOutgoing: false,
-    },
-    {
-      src: pigEye,
-      alt: "",
-      anchor: "left",
-      x: 10,
-      y: -6,
-      width: 8,
-      size: 0.05,
-      sizeMin: 5,
-      sizeMax: 8,
-      zIndex: 4,
+      right: `min(${u(40)}, 22%)`,
+      bottom: u(-11),
+      width: u(15),
+      height: u(17),
+      zIndex: 0,
       mirrorOnOutgoing: false,
       flipOnOutgoing: false,
     },
     {
       src: pigTail,
       alt: "",
-      right: -16,
-      top: 2,
-      width: 30,
-      size: 0.2,
-      sizeMin: 14,
-      sizeMax: 30,
-      zIndex: -1,
+      right: u(-22),
+      top: `min(${u(8)}, 24%)`,
+      width: u(26),
+      zIndex: 0,
       mirrorOnOutgoing: false,
       flipOnOutgoing: false,
+      className: "ecb-idle-wag ecb-pivot-left",
+    },
+    {
+      src: pigSnout,
+      alt: "",
+      left: u(-15),
+      top: `calc(min(50%, ${u(36)}) - ${u(16)})`,
+      width: u(22),
+      zIndex: 3,
+      mirrorOnOutgoing: false,
+      flipOnOutgoing: false,
+    },
+    {
+      src: pigEye,
+      alt: "",
+      left: u(9),
+      top: `calc(min(50%, ${u(36)}) - ${u(11)})`,
+      width: u(7),
+      zIndex: 4,
+      mirrorOnOutgoing: false,
+      flipOnOutgoing: false,
+      className: "ecb-idle-blink",
+    },
+    {
+      src: pigEar,
+      alt: "",
+      left: u(19),
+      top: u(-15),
+      width: u(22),
+      zIndex: 3,
+      mirrorOnOutgoing: false,
+      flipOnOutgoing: false,
+      className: "ecb-idle-flick ecb-pivot-bottom",
     },
   ],
 };

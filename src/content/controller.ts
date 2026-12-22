@@ -105,7 +105,6 @@ export function createSiteController(adapter: SiteAdapter): {
         style,
         side: message.role,
         bubble: message.bubble,
-        turn: message.turn,
       });
       active.set(message.key, {
         decoration,

@@ -1,4 +1,5 @@
 import type { BubbleStyle } from "../types";
+import { u } from "../utils/unit";
 import dramaQueen from "@/assets/characters/drama-queen.png";
 
 /**
@@ -9,12 +10,12 @@ export const dramaQueenStyle: BubbleStyle = {
   id: "drama-queen",
   name: "Drama Queen",
   shape: "drama-queen",
-  // animated: true,
+  animated: true,
   bubble: {
     background: "#ef2d56",
     color: "#fff4d6",
     padding: "12px 16px 14px",
-    minWidth: 196,
+    minWidth: 170,
     maxWidth: 304,
     fontWeight: 700,
     fontSize: 15,
@@ -23,15 +24,12 @@ export const dramaQueenStyle: BubbleStyle = {
     {
       src: dramaQueen,
       alt: "",
-      left: 10,
-      top: -75,
-      width: 150,
-      size: 0.68,
-      sizeMin: 104,
-      sizeMax: 150,
+      left: u(6),
+      top: u(-68),
+      width: u(100),
       zIndex: 6,
       flipOnOutgoing: false,
-      className: "ecb-dq-character",
+      className: "ecb-idle-bob",
     },
   ],
 };
