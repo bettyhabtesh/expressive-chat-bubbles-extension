@@ -25,7 +25,7 @@ export const dramaQueenStyle: BubbleStyle = {
       src: dramaQueen,
       alt: "",
       left: u(6),
-      top: u(-68),
+      top: u(-50),
       width: u(100),
       zIndex: 6,
       flipOnOutgoing: false,

@@ -12,9 +12,7 @@ export const mimiShyStyle: BubbleStyle = {
   shape: "mimi-shy",
   animated: true,
   bubble: {
-    background: "#d8b5f3",
-    backgroundImage:
-      "linear-gradient(145deg, #fdf6ff 0%, #f0dcff 38%, #d7b2f0 72%, #b886d8 100%)",
+    background: "#b886d8",
     color: "#3d1f57",
     borderWidth: "3px",
     borderStyle: "solid",

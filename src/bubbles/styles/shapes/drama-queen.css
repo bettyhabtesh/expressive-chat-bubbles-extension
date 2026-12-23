@@ -5,7 +5,7 @@
 .ecb-ext-frame {
   --ecb-u-min: 0.9px;
   --ecb-u-max: 1.15px;
-  --ecb-frame-pad-top: calc(var(--ecb-u) * 70);
+  --ecb-frame-pad-top: calc(var(--ecb-u) * 52);
   --ecb-frame-pad-right: 10px;
   --ecb-frame-pad-bottom: 4px;
   --ecb-frame-pad-left: 10px;
@@ -13,7 +13,7 @@
 
 .ecb-ext-surface {
   /* Room for the arm and feet that hang over the edge. */
-  --ecb-inset-top: calc(var(--ecb-u) * 18);
+  --ecb-inset-top: calc(var(--ecb-u) * 43);
   --ecb-inset-right: 4px;
   --ecb-inset-bottom: 2px;
   --ecb-inset-left: 4px;
