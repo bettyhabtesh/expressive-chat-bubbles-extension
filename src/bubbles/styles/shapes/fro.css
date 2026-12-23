@@ -16,6 +16,11 @@
   border-radius: 28px;
 }
 
+/* When the host forces white message text, use a readable gray surface. */
+.ecb-ext-root[data-ecb-white-text="true"] .ecb-ext-surface {
+  background-color: #4a4a4a;
+}
+
 /* The head stands behind the bubble: hide whatever is below its top edge. */
 .ecb-ext-decorationLayerBehind {
   clip-path: inset(-400px -400px calc(100% - 1px) -400px);

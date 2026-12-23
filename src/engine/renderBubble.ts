@@ -2,6 +2,10 @@ import type { BubbleSide, BubbleStyle, BubbleDecoration } from "@/src/bubbles/ty
 import { resolveDecorationStyle } from "@/src/bubbles/utils/decorationPosition";
 import { surfaceToCssVars } from "@/src/bubbles/utils/mergeStyle";
 import { mirrorDecorations } from "@/src/bubbles/utils/mirrorDecorations";
+import {
+  observeBackgroundTone,
+  syncAdaptiveDecorations,
+} from "@/src/bubbles/utils/backgroundTone";
 
 export type DecorationLayer = "behind" | "front";
 
@@ -86,6 +90,10 @@ export function createDecorationLayer(
     const img = document.createElement("img");
     img.className = ["ecb-ext-decoration", decoration.className].filter(Boolean).join(" ");
     img.src = decoration.src;
+    if (decoration.srcDark) {
+      img.dataset.ecbSrcLight = decoration.src;
+      img.dataset.ecbSrcDark = decoration.srcDark;
+    }
     img.alt = decoration.alt ?? "";
     img.draggable = false;
     img.setAttribute("data-ecb-decoration-index", String(index));
@@ -182,6 +190,15 @@ export function renderBubble(options: RenderBubbleOptions): RenderedBubble {
   content.className = "ecb-ext-content";
 
   let sunnyFilter: SVGSVGElement | null = null;
+  let stopBackgroundObserver: (() => void) | null = null;
+
+  const syncBackgroundTone = () => {
+    if (!root.isConnected) return;
+    syncAdaptiveDecorations(surface, root);
+    if (!stopBackgroundObserver) {
+      stopBackgroundObserver = observeBackgroundTone(root, syncBackgroundTone);
+    }
+  };
 
   frame.appendChild(surface);
   root.appendChild(frame);
@@ -225,6 +242,7 @@ export function renderBubble(options: RenderBubbleOptions): RenderedBubble {
     if (behindLayer) surface.appendChild(behindLayer);
     surface.appendChild(content);
     if (frontLayer) surface.appendChild(frontLayer);
+    syncBackgroundTone();
   }
 
   // Initial content + structure.
@@ -237,6 +255,7 @@ export function renderBubble(options: RenderBubbleOptions): RenderedBubble {
     const h = Math.max(0, surface.offsetHeight);
     root.style.setProperty("--ecb-cw", `${w}px`);
     root.style.setProperty("--ecb-ch", `${h}px`);
+    syncBackgroundTone();
   };
   // Initial measure; will be corrected after layout/paint as well.
   applySize();
@@ -273,6 +292,8 @@ export function renderBubble(options: RenderBubbleOptions): RenderedBubble {
     destroy() {
       ro?.disconnect();
       ro = null;
+      stopBackgroundObserver?.();
+      stopBackgroundObserver = null;
       root.remove();
     },
   };

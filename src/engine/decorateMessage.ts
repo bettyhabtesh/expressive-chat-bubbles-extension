@@ -1,5 +1,10 @@
 import ecbBaseCss from "@/src/bubbles/styles/ecb-base.css?inline";
 import type { BubbleSide, BubbleStyle } from "@/src/bubbles/types";
+import {
+  messageTextIsWhite,
+  observeBackgroundTone,
+  syncAdaptiveDecorations,
+} from "@/src/bubbles/utils/backgroundTone";
 import { surfaceToCssVars } from "@/src/bubbles/utils/mergeStyle";
 import {
   applyCssVars,
@@ -131,6 +136,25 @@ export function decorateMessage(options: DecorateMessageOptions): MessageDecorat
   shadow.appendChild(root);
 
   let sunnyFilter: SVGSVGElement | null = null;
+  let stopBackgroundObserver: (() => void) | null = null;
+
+  function syncTextContrast(): void {
+    const forcedWhiteText = style.id === "fro" && messageTextIsWhite(bubble, overlay);
+    if (forcedWhiteText) {
+      root.dataset.ecbWhiteText = "true";
+    } else {
+      delete root.dataset.ecbWhiteText;
+    }
+  }
+
+  function syncBackgroundTone(): void {
+    if (!root.isConnected || !overlay.isConnected) return;
+    syncAdaptiveDecorations(surface, root);
+    syncTextContrast();
+    if (!stopBackgroundObserver) {
+      stopBackgroundObserver = observeBackgroundTone(root, syncBackgroundTone);
+    }
+  }
 
   function syncStructure(): void {
     const shape = style.shape ?? "default";
@@ -213,6 +237,7 @@ export function decorateMessage(options: DecorateMessageOptions): MessageDecorat
     // around a message, so space added outside them would cut the art off.
     setVar(bubble, "--ecb-site-margin-top", px(fTop + 4));
     setVar(bubble, "--ecb-site-margin-bottom", px(fBottom + 6));
+    syncBackgroundTone();
   };
 
   syncStructure();
@@ -275,6 +300,8 @@ export function decorateMessage(options: DecorateMessageOptions): MessageDecorat
     destroy() {
       ro?.disconnect();
       ro = null;
+      stopBackgroundObserver?.();
+      stopBackgroundObserver = null;
       io?.disconnect();
       io = null;
       window.removeEventListener("resize", queueSync);

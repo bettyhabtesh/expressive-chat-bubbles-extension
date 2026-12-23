@@ -1,6 +1,7 @@
 import type { BubbleStyle } from "../types";
 import { u } from "../utils/unit";
 import froHead from "@/assets/characters/fro-head.svg";
+import froHeadDark from "@/assets/characters/fro-head-dark.svg";
 
 /**
  * Fro — a warm little Duck head peeking over a soft cream bubble.
@@ -25,6 +26,7 @@ export const froStyle: BubbleStyle = {
   decorations: [
     {
       src: froHead,
+      srcDark: froHeadDark,
       alt: "",
       left: `calc(50% - ${u(42)})`,
       top: u(-77),

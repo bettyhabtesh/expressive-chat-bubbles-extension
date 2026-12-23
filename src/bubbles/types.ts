@@ -20,6 +20,8 @@ export type BubbleSide = "incoming" | "outgoing";
 export interface BubbleDecoration {
   /** Image URL or imported asset URL */
   src: string;
+  /** Optional alternate artwork used when the bubble sits on a dark background */
+  srcDark?: string;
   /** Accessible alternative text; empty string for purely decorative images */
   alt?: string;
   /** Named anchor; ignored when `left`/`top`/`right`/`bottom` are provided */
