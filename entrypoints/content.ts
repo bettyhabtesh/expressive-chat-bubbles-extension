@@ -1,9 +1,16 @@
 import "@/src/adapters/chatgpt";
+import "@/src/adapters/claude";
+import "@/src/adapters/gemini";
 import { findAdapterForUrl } from "@/src/adapters/registry";
 import { createSiteController } from "@/src/content/controller";
 
 export default defineContentScript({
-  matches: ["https://chatgpt.com/*"],
+  matches: [
+    "https://chatgpt.com/*",
+    "https://claude.ai/*",
+    "https://www.claude.ai/*",
+    "https://gemini.google.com/*",
+  ],
   cssInjectionMode: "manual",
   main() {
     const adapter = findAdapterForUrl(location.href);

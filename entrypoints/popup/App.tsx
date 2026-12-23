@@ -7,6 +7,7 @@ import {
   subscribeSettings,
   type ExtensionSettings,
 } from "@/src/settings/storage";
+import { SUPPORTED_SITES } from "@/src/sites";
 import { Bubble, Fit } from "./Bubble";
 import "./App.css";
 
@@ -17,7 +18,7 @@ const THEME_KEY = { incoming: "incomingTheme", outgoing: "outgoingTheme" } as co
 /** Ordered top to bottom, like the conversation. */
 const SIDES: { side: BubbleSide; label: string; sample: string }[] = [
   { side: "outgoing", label: "You", sample: "Any plans for Saturday?" },
-  { side: "incoming", label: "ChatGPT", sample: "A picnic, if it stays sunny!" },
+  { side: "incoming", label: "Incoming", sample: "A picnic, if it stays sunny!" },
 ];
 /** Ordered left to right, matching where each bubble sits. */
 const TABS = [SIDES[1]!, SIDES[0]!];
@@ -97,7 +98,8 @@ function App() {
 
   if (!settings) return <main className="popup" aria-busy="true" />;
 
-  const on = settings.enabled && Boolean(settings.sites.chatgpt);
+  const anySiteOn = SUPPORTED_SITES.some((site) => settings.sites[site.id]);
+  const on = settings.enabled && anySiteOn;
   const selectedId = settings[THEME_KEY[editing]];
 
   const update = (patch: Partial<ExtensionSettings>) => {
@@ -105,9 +107,25 @@ function App() {
     void saveSettings(patch);
   };
 
-  // ChatGPT is the only supported site, so one switch covers both settings.
-  const toggle = (next: boolean) =>
-    update(next ? { enabled: true, sites: { ...settings.sites, chatgpt: true } } : { enabled: false });
+  const toggleEnabled = (next: boolean) => {
+    if (!next) {
+      update({ enabled: false });
+      return;
+    }
+    if (anySiteOn) {
+      update({ enabled: true });
+      return;
+    }
+    const sites = Object.fromEntries(
+      SUPPORTED_SITES.map((site) => [site.id, true]),
+    );
+    update({ enabled: true, sites });
+  };
+
+  const toggleSite = (siteId: string) =>
+    update({
+      sites: { ...settings.sites, [siteId]: !settings.sites[siteId] },
+    });
 
   const pick = (id: string) => update({ [THEME_KEY[editing]]: id });
 
@@ -116,19 +134,37 @@ function App() {
       <header className="bar">
         <h1>Chat bubbles</h1>
         <label className="switch">
-          <span>{on ? "On" : "Off"}</span>
+          <span>{settings.enabled ? "On" : "Off"}</span>
           <input
             type="checkbox"
             role="switch"
-            aria-label="Show character bubbles on ChatGPT"
-            checked={on}
-            onChange={(event) => toggle(event.target.checked)}
+            aria-label="Show character bubbles"
+            checked={settings.enabled}
+            onChange={(event) => toggleEnabled(event.target.checked)}
           />
           <span className="switch-track" aria-hidden="true" />
         </label>
       </header>
 
       <Conversation settings={settings} on={on} editing={editing} onEdit={setEditing} />
+
+      <div className="sites" role="group" aria-label="Sites">
+        {SUPPORTED_SITES.map((site) => {
+          const active = Boolean(settings.sites[site.id]);
+          return (
+            <button
+              key={site.id}
+              type="button"
+              className="site"
+              aria-pressed={active}
+              disabled={!settings.enabled}
+              onClick={() => toggleSite(site.id)}
+            >
+              {site.name}
+            </button>
+          );
+        })}
+      </div>
 
       <div
         ref={tabs}

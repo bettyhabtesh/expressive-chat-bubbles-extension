@@ -1,0 +1,105 @@
+/*
+ * Gemini-specific integration rules.
+ *
+ * Scoped strictly to elements marked by the adapter, so undecorated Gemini
+ * UI is never affected. The site's bubble/content element keeps all of its
+ * original Angular-managed children; only its visual surface and content
+ * insets are replaced by the character theme's resolved values.
+ */
+
+[data-ecb-site-bubble="true"] {
+  position: relative !important;
+  /* Confine the shadow overlay's negative z-index to this bubble. */
+  isolation: isolate;
+  box-sizing: border-box;
+
+  /* Remove Gemini's native prompt bubble / plain assistant content surface. */
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
+
+  /* Match the character theme's resolved content box (padding + shape insets). */
+  padding: var(--ecb-site-pad-top) var(--ecb-site-pad-right)
+    var(--ecb-site-pad-bottom) var(--ecb-site-pad-left) !important;
+  /* Room for character art that extends above and below the bubble. */
+  margin-top: var(--ecb-site-margin-top, 0px) !important;
+  margin-bottom: var(--ecb-site-margin-bottom, 0px) !important;
+  width: fit-content !important;
+  min-width: var(--ecb-site-min-width, 0px) !important;
+  height: auto !important;
+  min-height: var(--ecb-site-min-height, 0px) !important;
+  overflow: visible !important;
+  color: var(--ecb-site-color) !important;
+
+  /* Typography from the theme config; nested code/links keep their own styles. */
+  font-size: var(--ecb-site-font-size) !important;
+  font-weight: var(--ecb-site-font-weight) !important;
+  line-height: var(--ecb-site-line-height) !important;
+  letter-spacing: var(--ecb-site-letter-spacing) !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/*
+ * Gemini's user prompt surface is a <span>. Make the decorated host a
+ * width-aware inline-level box so theme padding/width and alignment apply.
+ */
+span[data-ecb-site-bubble="true"] {
+  display: inline-block !important;
+}
+
+/*
+ * Width and text alignment follow Gemini's own rules: user bubbles keep the
+ * site's max-width, and assistant messages can fill the conversation column.
+ */
+[data-ecb-site-bubble="true"][data-ecb-site-side="incoming"] {
+  max-width: 100% !important;
+}
+
+/*
+ * Gemini's prompt text and markdown wrappers set their own type scales and
+ * explicit colors (especially in dark mode). Keep normal message text on the
+ * character theme's foreground and typography while preserving code, links,
+ * buttons, and media styling.
+ */
+[data-ecb-site-bubble="true"].query-text,
+[data-ecb-site-bubble="true"] .query-text {
+  color: inherit !important;
+  font: inherit !important;
+  letter-spacing: inherit !important;
+}
+
+[data-ecb-site-bubble="true"] :is(
+    p,
+    li,
+    ol,
+    ul,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    blockquote,
+    span,
+    strong,
+    em,
+    del,
+    hr,
+    table,
+    th,
+    td
+  ) {
+  color: inherit !important;
+}
+
+/* Neutralize Gemini's native bubble pseudo-elements on the decorated host. */
+[data-ecb-site-bubble="true"]::before,
+[data-ecb-site-bubble="true"]::after {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}

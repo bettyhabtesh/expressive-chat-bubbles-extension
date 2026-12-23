@@ -1,5 +1,6 @@
 import { browser } from "#imports";
 import { hasBubbleStyle } from "@/src/bubbles/themes/registry";
+import { SUPPORTED_SITES } from "@/src/sites";
 
 /** Settings shared by the popup and all website adapters. */
 export interface ExtensionSettings {
@@ -15,9 +16,13 @@ export interface ExtensionSettings {
 
 export const SETTINGS_STORAGE_KEY = "ecb.settings";
 
+const DEFAULT_SITES: Record<string, boolean> = Object.fromEntries(
+  SUPPORTED_SITES.map((site) => [site.id, true]),
+);
+
 export const DEFAULT_SETTINGS: Readonly<ExtensionSettings> = {
   enabled: true,
-  sites: { chatgpt: true },
+  sites: DEFAULT_SITES,
   outgoingTheme: "chombe",
   incomingTheme: "bubu",
 };
