@@ -14,6 +14,9 @@
 .ecb-ext-surface {
   --ecb-inset-left: calc(var(--ecb-u) * 6);
   --ecb-inset-right: calc(var(--ecb-u) * 6);
+  /* Flat, uniform bubble color across the whole surface. */
+  background-color: #FFDBB4;
+  background-image: none;
   border-radius: 30px;
 }
 
