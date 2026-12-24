@@ -4,6 +4,8 @@
  */
 .ecb-ext-frame {
   --ecb-u-max: 1.8px;
+  /* The nose is 37 units tall: about half the face on a one-line message. */
+  --ecb-u-body: 72;
   --ecb-frame-pad-top: calc(var(--ecb-u) * 18);
   --ecb-frame-pad-right: calc(var(--ecb-u) * 24);
   --ecb-frame-pad-bottom: calc(var(--ecb-u) * 13);

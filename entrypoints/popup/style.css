@@ -3,7 +3,7 @@
 
   --panel: #ffffff;
   --chat: #ececf0; /* the conversation backdrop */
-  --plain: #dcdce2; /* an undecorated ChatGPT bubble */
+  --plain: #dcdce2; /* an undecorated bubble */
   --well: #ececf0;
   --raised: #ffffff;
   --ink: #1c1c22;
@@ -18,7 +18,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --panel: #2a2a2e;
-    --chat: #212121; /* ChatGPT's own dark background */
+    --chat: #212121;
     --plain: #3a3a3f;
     --well: #1d1d20;
     --raised: #46464d;

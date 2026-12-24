@@ -7,18 +7,21 @@ import {
   subscribeSettings,
   type ExtensionSettings,
 } from "@/src/settings/storage";
-import { SUPPORTED_SITES } from "@/src/sites";
+import { hasUniversalAccess, onUniversalAccessChange, requestUniversalAccess } from "@/src/access";
+import { removeRule } from "@/src/picker/rules";
 import { Bubble, Fit } from "./Bubble";
+import { getCurrentSite, startPicking, type CurrentSite } from "./site";
 import "./App.css";
 
 const styles = listBubbleStyles();
 
+const ENABLED_KEY = { incoming: "incomingEnabled", outgoing: "outgoingEnabled" } as const;
 const THEME_KEY = { incoming: "incomingTheme", outgoing: "outgoingTheme" } as const;
 
 /** Ordered top to bottom, like the conversation. */
-const SIDES: { side: BubbleSide; label: string; sample: string }[] = [
-  { side: "outgoing", label: "You", sample: "Any plans for Saturday?" },
-  { side: "incoming", label: "Incoming", sample: "A picnic, if it stays sunny!" },
+const SIDES: { side: BubbleSide; label: string; owner: string; sample: string }[] = [
+  { side: "outgoing", label: "You", owner: "messages you send", sample: "Any plans for Saturday?" },
+  { side: "incoming", label: "Incoming", owner: "messages you receive", sample: "A picnic, if it stays sunny!" },
 ];
 /** Ordered left to right, matching where each bubble sits. */
 const TABS = [SIDES[1]!, SIDES[0]!];
@@ -51,7 +54,7 @@ function Conversation({
   return (
     <div className="stage">
       <Fit fill>
-        {SIDES.map(({ side, label, sample }) => {
+        {SIDES.map(({ side, owner, sample }) => {
           const style = getBubbleStyle(settings[THEME_KEY[side]])!;
           return (
             <button
@@ -59,11 +62,11 @@ function Conversation({
               type="button"
               className={`line line-${side}`}
               disabled={!on}
-              aria-label={`Change the ${label} bubble, now ${style.name}`}
+              aria-label={`Choose the character for ${owner}, now ${style.name}`}
               aria-pressed={editing === side}
               onClick={() => onEdit(side)}
             >
-              {on ? (
+              {on && settings[ENABLED_KEY[side]] ? (
                 <Bubble key={style.id} style={style} side={side} message={sample} />
               ) : (
                 <span className="plain">{sample}</span>
@@ -76,10 +79,79 @@ function Conversation({
   );
 }
 
+const SITE_TEXT: Record<CurrentSite["selection"], string> = {
+  none: "Bubbles missing or misplaced here?",
+  working: "Using the messages you picked here.",
+  "not-found": "The messages you picked aren't on this page.",
+};
+
+/** The one row about websites: pick messages here, or allow every site. */
+function SiteRow({
+  site,
+  everywhere,
+  on,
+  onRemove,
+}: {
+  site: CurrentSite | null;
+  everywhere: boolean;
+  on: boolean;
+  onRemove: () => void;
+}) {
+  const [failed, setFailed] = useState(false);
+  const allowAll = () => void requestUniversalAccess();
+
+  if (!site) {
+    return (
+      <section className="access">
+        <p>
+          To work on other chat sites, this needs access to all sites. Messages stay on
+          your device.
+        </p>
+        <button type="button" className="access-main" disabled={!on} onClick={allowAll}>
+          Allow
+        </button>
+      </section>
+    );
+  }
+
+  const picked = site.selection !== "none";
+  return (
+    <section className="access">
+      <div>
+        <p role="status">
+          {failed ? "Couldn't open the picker. Refresh the page and try again." : SITE_TEXT[site.selection]}
+        </p>
+        {picked ? (
+          <button type="button" className="access-more" onClick={onRemove}>
+            Remove
+          </button>
+        ) : (
+          !everywhere && (
+            <button type="button" className="access-more" disabled={!on} onClick={allowAll}>
+              Allow all sites
+            </button>
+          )
+        )}
+      </div>
+      <button
+        type="button"
+        className="access-main"
+        disabled={!on}
+        onClick={() => void startPicking(site).catch(() => setFailed(true))}
+      >
+        {picked ? "Pick again" : "Pick messages"}
+      </button>
+    </section>
+  );
+}
+
 function App() {
   const [settings, setSettings] = useState<ExtensionSettings | null>(null);
   const [editing, setEditing] = useState<BubbleSide>("outgoing");
-  const tabs = useRef<HTMLDivElement>(null);
+  // Assume access until we know, so the request never flashes up needlessly.
+  const [everywhere, setEverywhere] = useState(true);
+  // Undefined until known, so the layout does not jump on opening.
+  const [site, setSite] = useState<CurrentSite | null | undefined>(undefined);
   const grid = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -87,19 +159,30 @@ function App() {
     void getSettings().then((value) => {
       if (alive) setSettings(value);
     });
+    void getCurrentSite().then((value) => {
+      if (alive) setSite(value);
+    });
     const unsubscribe = subscribeSettings((value) => {
       if (alive) setSettings(value);
     });
+    const refreshAccess = () =>
+      void hasUniversalAccess().then((value) => {
+        if (alive) setEverywhere(value);
+      });
+    refreshAccess();
+    const stopAccess = onUniversalAccessChange(refreshAccess);
     return () => {
       alive = false;
       unsubscribe();
+      stopAccess();
     };
   }, []);
 
-  if (!settings) return <main className="popup" aria-busy="true" />;
+  if (!settings || site === undefined) return <main className="popup" aria-busy="true" />;
 
-  const anySiteOn = SUPPORTED_SITES.some((site) => settings.sites[site.id]);
-  const on = settings.enabled && anySiteOn;
+  const on = settings.enabled;
+  const hasSiteRow = site !== null || !everywhere;
+  const editingOn = on && settings[ENABLED_KEY[editing]];
   const selectedId = settings[THEME_KEY[editing]];
 
   const update = (patch: Partial<ExtensionSettings>) => {
@@ -107,30 +190,15 @@ function App() {
     void saveSettings(patch);
   };
 
-  const toggleEnabled = (next: boolean) => {
-    if (!next) {
-      update({ enabled: false });
-      return;
-    }
-    if (anySiteOn) {
-      update({ enabled: true });
-      return;
-    }
-    const sites = Object.fromEntries(
-      SUPPORTED_SITES.map((site) => [site.id, true]),
-    );
-    update({ enabled: true, sites });
+  const toggleSide = (side: BubbleSide, next: boolean) => {
+    update({ [ENABLED_KEY[side]]: next });
+    if (next) setEditing(side);
   };
-
-  const toggleSite = (siteId: string) =>
-    update({
-      sites: { ...settings.sites, [siteId]: !settings.sites[siteId] },
-    });
 
   const pick = (id: string) => update({ [THEME_KEY[editing]]: id });
 
   return (
-    <main className={`popup${on ? "" : " is-off"}`}>
+    <main className={`popup${on ? "" : " is-off"}${hasSiteRow ? " has-access" : ""}`}>
       <header className="bar">
         <h1>Chat bubbles</h1>
         <label className="switch">
@@ -140,7 +208,7 @@ function App() {
             role="switch"
             aria-label="Show character bubbles"
             checked={settings.enabled}
-            onChange={(event) => toggleEnabled(event.target.checked)}
+            onChange={(event) => update({ enabled: event.target.checked })}
           />
           <span className="switch-track" aria-hidden="true" />
         </label>
@@ -148,53 +216,39 @@ function App() {
 
       <Conversation settings={settings} on={on} editing={editing} onEdit={setEditing} />
 
-      <div className="sites" role="group" aria-label="Sites">
-        {SUPPORTED_SITES.map((site) => {
-          const active = Boolean(settings.sites[site.id]);
-          return (
-            <button
-              key={site.id}
-              type="button"
-              className="site"
-              aria-pressed={active}
-              disabled={!settings.enabled}
-              onClick={() => toggleSite(site.id)}
-            >
-              {site.name}
-            </button>
-          );
-        })}
-      </div>
-
       <div
-        ref={tabs}
         className="tabs"
         data-side={editing}
-        role="radiogroup"
-        aria-label="Whose bubble to change"
+        role="group"
+        aria-label="Whose bubbles"
       >
-        {TABS.map(({ side, label }, index) => (
-          <button
-            key={side}
-            type="button"
-            role="radio"
-            aria-checked={editing === side}
-            tabIndex={editing === side ? 0 : -1}
-            disabled={!on}
-            onClick={() => setEditing(side)}
-            onKeyDown={(event) => {
-              const next = nextIndex(event, index, TABS.length, 1);
-              if (next == null) return;
-              setEditing(TABS[next]!.side);
-              tabs.current?.querySelectorAll("button")[next]?.focus();
-            }}
-          >
-            {label}
-          </button>
+        {TABS.map(({ side, label, owner }) => (
+          <div key={side} className="tab">
+            <button
+              type="button"
+              aria-pressed={editing === side}
+              aria-label={`Choose the character for ${owner}`}
+              disabled={!on}
+              onClick={() => setEditing(side)}
+            >
+              {label}
+            </button>
+            <label className="switch switch-small">
+              <input
+                type="checkbox"
+                role="switch"
+                aria-label={`Show bubbles on ${owner}`}
+                checked={settings[ENABLED_KEY[side]]}
+                disabled={!on}
+                onChange={(event) => toggleSide(side, event.target.checked)}
+              />
+              <span className="switch-track" aria-hidden="true" />
+            </label>
+          </div>
         ))}
       </div>
 
-      <div ref={grid} className="grid" role="radiogroup" aria-label="Character">
+      <div ref={grid} className={`grid${editingOn ? "" : " is-off"}`} role="radiogroup" aria-label="Character">
         {styles.map((style, index) => {
           const selected = style.id === selectedId;
           return (
@@ -205,7 +259,7 @@ function App() {
               aria-checked={selected}
               aria-label={style.name}
               tabIndex={selected ? 0 : -1}
-              disabled={!on}
+              disabled={!editingOn}
               className="tile"
               onClick={() => pick(style.id)}
               onKeyDown={(event) => {
@@ -223,6 +277,18 @@ function App() {
           );
         })}
       </div>
+
+      {hasSiteRow && (
+        <SiteRow
+          site={site}
+          everywhere={everywhere}
+          on={on}
+          onRemove={() => {
+            if (!site) return;
+            void removeRule(site.hostname).then(() => setSite({ ...site, selection: "none" }));
+          }}
+        />
+      )}
     </main>
   );
 }

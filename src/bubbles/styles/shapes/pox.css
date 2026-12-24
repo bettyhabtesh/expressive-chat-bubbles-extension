@@ -4,6 +4,8 @@
  */
 .ecb-ext-frame {
   --ecb-u-max: 1.35px;
+  /* Keeps the ears near half the body on a one-line message. */
+  --ecb-u-body: 62;
   --ecb-frame-pad-top: calc(var(--ecb-u) * 27);
   --ecb-frame-pad-bottom: calc(var(--ecb-u) * 12);
   --ecb-frame-pad-left: calc(var(--ecb-u) * 12);

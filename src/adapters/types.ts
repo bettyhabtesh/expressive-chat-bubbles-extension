@@ -34,6 +34,11 @@ export interface SiteAdapter {
   discoverMessages(root?: ParentNode): DetectedMessage[];
   /** Start observing the site for message changes; returns a cleanup function. */
   observe(onChange: () => void): () => void;
+  /**
+   * Scroll container holding a message. When given, the controller keeps the
+   * reader's place while decorations change message heights.
+   */
+  scrollContainerOf?(element: HTMLElement): HTMLElement | null;
   /** Optional role override for sites whose semantics differ from side. */
   roleOf?(element: HTMLElement): MessageRole | null;
 }

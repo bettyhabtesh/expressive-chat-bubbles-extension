@@ -1,0 +1,147 @@
+:host {
+  all: initial;
+  --panel: #ffffff;
+  --well: #ececf0;
+  --ink: #1c1c22;
+  --ink-soft: #5f5f6b;
+  --sent: #2f7bf6;
+  --received: #d9480f;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :host {
+    --panel: #2a2a2e;
+    --well: #46464d;
+    --ink: #f4f4f6;
+    --ink-soft: #b3b3bd;
+    --sent: #7db0ff;
+    --received: #ffa36b;
+  }
+}
+
+.outlines {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2147483646;
+}
+
+.outline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  border: 2px solid var(--sent);
+  border-radius: 10px;
+}
+
+.outline[data-side="incoming"] {
+  border-color: var(--received);
+}
+
+/* What a click would pick; the shape differs too, not only the color. */
+.outline[data-kind="hover"] {
+  border-style: dashed;
+}
+
+.bar {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 2147483647;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 12px 12px 12px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  border-radius: 18px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.12),
+    0 8px 28px rgb(0 0 0 / 0.28);
+  font: 14px/20px ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+  animation: arrive 260ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+.text {
+  max-width: 340px;
+}
+
+.title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-soft);
+}
+
+.note:empty {
+  display: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+button {
+  height: 34px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 11px;
+  background: var(--well);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: scale 120ms ease-out;
+}
+
+button[data-main] {
+  background: var(--ink);
+  color: var(--panel);
+}
+
+button:active:not(:disabled) {
+  scale: 0.96;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    animation: none;
+  }
+
+  button {
+    transition: none;
+  }
+}

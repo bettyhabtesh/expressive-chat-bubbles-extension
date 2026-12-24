@@ -37,18 +37,36 @@ export function Fit({ children, fill = false }: { children: ReactNode; fill?: bo
     if (!box || !content) return;
 
     const fit = () => {
+      // Always measure at full size, so the result can't feed back into itself.
+      const previous = content.style.getPropertyValue("--fit");
+      content.style.setProperty("--fit", "1");
       const { offsetWidth: w, offsetHeight: h } = content;
-      if (!w || !h) return;
+      if (!w || !h) {
+        content.style.setProperty("--fit", previous || "1");
+        return;
+      }
       const byHeight = box.clientHeight / h;
       const scale = Math.min(1, fill ? byHeight : Math.min(byHeight, box.clientWidth / w));
       content.style.setProperty("--fit", scale.toFixed(4));
     };
 
+    // Fitting can resize the content, so never do it inside the observer.
+    let frame = 0;
+    const queueFit = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(fit);
+    };
+
     fit();
-    const observer = new ResizeObserver(fit);
+    // Runs after the bubbles have measured themselves, before the first paint.
+    queueFit();
+    const observer = new ResizeObserver(queueFit);
     observer.observe(box);
     observer.observe(content);
-    return () => observer.disconnect();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
   }, [fill]);
 
   return (

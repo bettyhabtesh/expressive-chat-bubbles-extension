@@ -262,7 +262,17 @@ export function renderBubble(options: RenderBubbleOptions): RenderedBubble {
 
   let ro: ResizeObserver | null = null;
   if (typeof ResizeObserver !== "undefined") {
-    ro = new ResizeObserver(() => applySize());
+    // Applying a size can resize the surface again, so wait for the next frame
+    // instead of looping inside the observer.
+    let queued = false;
+    ro = new ResizeObserver(() => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        if (root.isConnected) applySize();
+      });
+    });
     ro.observe(surface);
   }
   // Also measure on next frame in case fonts/images affect layout.

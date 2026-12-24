@@ -4,7 +4,7 @@
   height: 584px;
   padding: 0 14px 14px;
   display: grid;
-  grid-template-rows: 48px 164px 32px auto 1fr;
+  grid-template-rows: 48px 188px auto 1fr;
   row-gap: 12px;
   color: var(--ink);
 }
@@ -26,6 +26,10 @@
 .switch input:focus-visible + .switch-track {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
+}
+
+.popup.has-access {
+  grid-template-rows: 48px 152px auto 1fr auto;
 }
 
 /* Header */
@@ -98,6 +102,32 @@
   translate: 12px 0;
 }
 
+.switch-small .switch-track {
+  width: 32px;
+  height: 20px;
+}
+
+.switch-small .switch-track::before {
+  width: 16px;
+  height: 16px;
+}
+
+.switch-small input:checked + .switch-track::before {
+  translate: 12px 0;
+}
+
+.switch-small:active .switch-track::before {
+  width: 19px;
+}
+
+.switch-small:active input:checked + .switch-track::before {
+  translate: 9px 0;
+}
+
+.switch:has(input:disabled) {
+  cursor: default;
+}
+
 /* Live conversation */
 .stage {
   margin: 0 -14px;
@@ -163,45 +193,14 @@
   background: none;
 }
 
-/* Per-site enable switches */
-.sites {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  height: 32px;
-}
-
-.popup .site {
-  border-radius: 10px;
-  background: var(--well);
-  color: var(--ink-soft);
-  font-size: 12px;
-  font-weight: 600;
-  transition:
-    background-color 160ms ease-out,
-    color 160ms ease-out,
-    box-shadow 160ms ease-out;
-}
-
-.popup .site[aria-pressed="true"] {
-  background: var(--raised);
-  color: var(--ink);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.16);
-}
-
-.popup .site:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
 /* Whose bubble: positions match the conversation above */
 .tabs {
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  height: 34px;
+  height: 44px;
   padding: 2px;
-  border-radius: 11px;
+  border-radius: 14px;
   background: var(--well);
 }
 
@@ -209,7 +208,7 @@
   content: "";
   position: absolute;
   inset: 2px 50% 2px 2px;
-  border-radius: 9px;
+  border-radius: 12px;
   background: var(--raised);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.16);
   transition: translate 380ms var(--spring);
@@ -219,17 +218,29 @@
   translate: 100% 0;
 }
 
-.popup .tabs button {
+.tab {
   position: relative;
-  border-radius: 9px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+
+/* The label selects; the switch beside it turns that side on or off. */
+.popup .tab button {
+  padding-left: 12px;
+  border-radius: 12px;
+  text-align: start;
   font-size: 13px;
   font-weight: 600;
   color: var(--ink-soft);
   transition: color 160ms ease-out;
 }
 
-.popup .tabs button[aria-checked="true"] {
+.popup .tab button[aria-pressed="true"] {
   color: var(--ink);
+}
+
+.tab .switch {
+  padding: 0 10px 0 8px;
 }
 
 /* Characters */
@@ -296,16 +307,60 @@
   transition: opacity 200ms ease-out;
 }
 
-.is-off .tabs,
-.is-off .grid {
+.popup.is-off .tabs,
+.grid.is-off {
   opacity: 0.4;
+}
+
+/* The current website: pick messages on it, or allow every site */
+.access {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.access p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-soft);
+}
+
+.popup .access-main {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--panel);
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  transition: scale 120ms ease-out;
+}
+
+.popup .access-main:active:not(:disabled) {
+  scale: 0.96;
+}
+
+.popup .access button:disabled {
+  opacity: 0.4;
+}
+
+.popup .access-more {
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .switch-track::before,
   .tabs::before,
   .popup .line,
-  .tile .fit {
+  .tile .fit,
+  .popup .access-main {
     transition: none;
   }
 }

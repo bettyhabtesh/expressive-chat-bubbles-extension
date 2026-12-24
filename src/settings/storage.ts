@@ -1,28 +1,25 @@
 import { browser } from "#imports";
 import { hasBubbleStyle } from "@/src/bubbles/themes/registry";
-import { SUPPORTED_SITES } from "@/src/sites";
+import { SETTINGS_STORAGE_KEY } from "./key";
 
 /** Settings shared by the popup and all website adapters. */
 export interface ExtensionSettings {
   /** Master switch. When false, no website decorations are applied. */
   enabled: boolean;
-  /** Per-site switches, keyed by adapter ID. */
-  sites: Record<string, boolean>;
+  /** Decorate messages the user sent, on every website. */
+  outgoingEnabled: boolean;
+  /** Decorate messages from other people or an AI, on every website. */
+  incomingEnabled: boolean;
   /** Built-in theme ID used for the current user's messages. */
   outgoingTheme: string;
-  /** Built-in theme ID used for other speakers' (assistant) messages. */
+  /** Built-in theme ID used for everyone else's messages. */
   incomingTheme: string;
 }
 
-export const SETTINGS_STORAGE_KEY = "ecb.settings";
-
-const DEFAULT_SITES: Record<string, boolean> = Object.fromEntries(
-  SUPPORTED_SITES.map((site) => [site.id, true]),
-);
-
 export const DEFAULT_SETTINGS: Readonly<ExtensionSettings> = {
   enabled: true,
-  sites: DEFAULT_SITES,
+  outgoingEnabled: true,
+  incomingEnabled: true,
   outgoingTheme: "chombe",
   incomingTheme: "bubu",
 };
@@ -35,18 +32,20 @@ function validThemeId(value: unknown, fallback: string): string {
   return typeof value === "string" && hasBubbleStyle(value) ? value : fallback;
 }
 
-/** Normalize arbitrary stored data into safe, validated settings. */
+function validFlag(value: unknown, fallback: boolean): boolean {
+  return typeof value === "boolean" ? value : fallback;
+}
+
+/**
+ * Normalize arbitrary stored data into safe, validated settings. Settings
+ * saved by older versions simply lose their per-website switches.
+ */
 export function normalizeSettings(raw: unknown): ExtensionSettings {
   const obj = isPlainObject(raw) ? raw : {};
-  const rawSites = isPlainObject(obj.sites) ? obj.sites : {};
-  const sites: Record<string, boolean> = {};
-  for (const [siteId, fallback] of Object.entries(DEFAULT_SETTINGS.sites)) {
-    sites[siteId] = typeof rawSites[siteId] === "boolean" ? (rawSites[siteId] as boolean) : fallback;
-  }
-
   return {
-    enabled: typeof obj.enabled === "boolean" ? obj.enabled : DEFAULT_SETTINGS.enabled,
-    sites,
+    enabled: validFlag(obj.enabled, DEFAULT_SETTINGS.enabled),
+    outgoingEnabled: validFlag(obj.outgoingEnabled, DEFAULT_SETTINGS.outgoingEnabled),
+    incomingEnabled: validFlag(obj.incomingEnabled, DEFAULT_SETTINGS.incomingEnabled),
     outgoingTheme: validThemeId(obj.outgoingTheme, DEFAULT_SETTINGS.outgoingTheme),
     incomingTheme: validThemeId(obj.incomingTheme, DEFAULT_SETTINGS.incomingTheme),
   };
@@ -65,14 +64,7 @@ export async function saveSettings(
   patch: Partial<ExtensionSettings>,
 ): Promise<ExtensionSettings> {
   const current = await getSettings();
-  const next = normalizeSettings({
-    ...current,
-    ...patch,
-    sites: {
-      ...current.sites,
-      ...(isPlainObject(patch.sites) ? patch.sites : {}),
-    },
-  });
+  const next = normalizeSettings({ ...current, ...patch });
   await browser.storage.local.set({ [SETTINGS_STORAGE_KEY]: next });
   return next;
 }

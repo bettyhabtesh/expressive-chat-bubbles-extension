@@ -1,28 +1,19 @@
-import "@/src/adapters/chatgpt";
-import "@/src/adapters/claude";
-import "@/src/adapters/gemini";
-import { findAdapterForUrl } from "@/src/adapters/registry";
-import { createSiteController } from "@/src/content/controller";
+import { DEDICATED_MATCHES } from "@/src/adapters/matches";
+import { startSiteRunner } from "@/src/content/runner";
+import { PICKER_KEY, RUNNER_KEY } from "@/src/content/runner-key";
 
+/**
+ * Runs from the manifest on sites with a dedicated adapter. On other sites the
+ * background injects it, once the detector has recognized a conversation or
+ * the user has pointed one out.
+ */
 export default defineContentScript({
-  matches: [
-    "https://chatgpt.com/*",
-    "https://claude.ai/*",
-    "https://www.claude.ai/*",
-    "https://gemini.google.com/*",
-  ],
+  matches: DEDICATED_MATCHES,
   cssInjectionMode: "manual",
   main() {
-    const adapter = findAdapterForUrl(location.href);
-    if (!adapter) return;
-
     // Guard against double initialization from overlapping injections.
-    const globalKey = "__ecbSiteController";
     const holder = window as unknown as Record<string, unknown>;
-    if (holder[globalKey]) return;
-
-    const controller = createSiteController(adapter);
-    holder[globalKey] = controller;
-    void controller.start();
+    if (holder[RUNNER_KEY]) return;
+    holder[RUNNER_KEY] = startSiteRunner(Boolean(holder[PICKER_KEY]));
   },
 });

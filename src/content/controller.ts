@@ -1,4 +1,5 @@
-import type { SiteAdapter, MessageRole } from "@/src/adapters/types";
+import type { DetectedMessage, MessageRole, SiteAdapter } from "@/src/adapters/types";
+import { holdScroll } from "@/src/adapters/shared/scroll";
 import { getBubbleStyle } from "@/src/bubbles/themes/registry";
 import type { BubbleStyle } from "@/src/bubbles/types";
 import { decorateMessage, type MessageDecoration } from "@/src/engine/decorateMessage";
@@ -39,47 +40,66 @@ export function createSiteController(adapter: SiteAdapter): {
   let cleanups: Array<() => void> = [];
   let syncScheduled = false;
 
-  function removeAll(): void {
-    for (const entry of active.values()) entry.decoration.destroy();
-    active.clear();
+  /** Keep the reader's place on sites whose adapter names a scroll container. */
+  function hold(elements: HTMLElement[]): () => void {
+    const scroller = elements[0] && adapter.scrollContainerOf?.(elements[0]);
+    return scroller ? holdScroll(scroller, elements) : () => {};
   }
 
-  function removeStale(validKeys: Set<string>): void {
-    for (const [key, entry] of active) {
-      if (
-        !validKeys.has(key) ||
-        !entry.bubble.isConnected ||
-        !entry.turn.isConnected
-      ) {
-        entry.decoration.destroy();
-        active.delete(key);
-      }
-    }
+  function removeAll(): void {
+    if (active.size === 0) return;
+    const release = hold([...active.values()].map((entry) => entry.bubble));
+    for (const entry of active.values()) entry.decoration.destroy();
+    active.clear();
+    release();
+  }
+
+  function isWanted(role: MessageRole, current: ExtensionSettings): boolean {
+    return role === "outgoing" ? current.outgoingEnabled : current.incomingEnabled;
+  }
+
+  function isCurrent(entry: ActiveDecoration, message: DetectedMessage): boolean {
+    return entry.bubble === message.bubble && entry.turn === message.turn;
   }
 
   function syncNow(): void {
     syncScheduled = false;
-    if (!settings || !settings.enabled || !settings.sites[adapter.id]) {
+    const current = settings;
+    if (
+      !current?.enabled ||
+      (!current.outgoingEnabled && !current.incomingEnabled)
+    ) {
       removeAll();
       return;
     }
 
-    const messages = adapter.discoverMessages();
-    const validKeys = new Set(messages.map((m) => m.key));
-    removeStale(validKeys);
+    const messages = adapter
+      .discoverMessages()
+      .filter((message) => isWanted(message.role, current));
+    const byKey = new Map(messages.map((message) => [message.key, message]));
+    const styleFor = {
+      outgoing: resolveStyle(current.outgoingTheme),
+      incoming: resolveStyle(current.incomingTheme),
+    };
 
-    // Batch DOM work: apply style updates and create missing overlays.
+    const stale = [...active].filter(([key, entry]) => {
+      const message = byKey.get(key);
+      return !message || !isCurrent(entry, message) || !entry.bubble.isConnected;
+    });
+    const changesLayout =
+      stale.length > 0 ||
+      messages.some(({ key, role }) => active.get(key)?.styleId !== styleFor[role].id);
+    const release = changesLayout ? hold(messages.map((m) => m.bubble)) : null;
+
+    for (const [key, entry] of stale) {
+      entry.decoration.destroy();
+      active.delete(key);
+    }
+
     for (const message of messages) {
-      const themeId =
-        message.role === "outgoing" ? settings.outgoingTheme : settings.incomingTheme;
-      const style = resolveStyle(themeId);
-
+      const style = styleFor[message.role];
       const existing = active.get(message.key);
-      if (
-        existing &&
-        existing.bubble === message.bubble &&
-        existing.turn === message.turn
-      ) {
+      if (existing) {
         if (existing.role !== message.role) {
           existing.role = message.role;
           existing.decoration.setSide(message.role);
@@ -96,24 +116,19 @@ export function createSiteController(adapter: SiteAdapter): {
         continue;
       }
 
-      if (existing) {
-        existing.decoration.destroy();
-        active.delete(message.key);
-      }
-
-      const decoration = decorateMessage({
-        style,
-        side: message.role,
-        bubble: message.bubble,
-      });
       active.set(message.key, {
-        decoration,
+        decoration: decorateMessage({
+          style,
+          side: message.role,
+          bubble: message.bubble,
+        }),
         role: message.role,
         bubble: message.bubble,
         turn: message.turn,
         styleId: style.id,
       });
     }
+    release?.();
   }
 
   function scheduleSync(): void {
@@ -139,6 +154,8 @@ export function createSiteController(adapter: SiteAdapter): {
     destroy(): void {
       for (const cleanup of cleanups) cleanup();
       cleanups = [];
+      // A sync may still be queued; without settings it only cleans up.
+      settings = null;
       removeAll();
     },
   };

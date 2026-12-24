@@ -10,6 +10,8 @@ Whether you're chatting with an AI assistant or using a messaging platform, the 
 
 - **Character-Based Bubble Themes** – Give your messages personality with a collection of built-in character-inspired designs.
 - **Incoming & Outgoing Customization** – Customize the appearance of both received and sent messages.
+- **Separate Switches** – Turn bubbles on or off for everything, for your messages only, or for incoming messages only.
+- **Pick Messages Yourself** – If a site isn't recognized, click one message you sent and one you received. The extension finds the rest and remembers your choice for that site.
 - **Multiple Bubble Styles** – Switch between different visual themes to find your preferred look.
 - **Live Theme Switching** – Change your bubble appearance without changing the actual message content.
 - **Persistent Preferences** – Your selected settings are saved locally and retained between sessions.
@@ -29,6 +31,8 @@ The extension includes a collection of expressive character-inspired designs:
 | 🎀 Mimi Shy | A soft, shy character-inspired design |
 | 🍄 Mario | A playful character design |
 | 🧸 Fro | A distinctive character-inspired design |
+| 👑 Drama Queen | A dramatic character-inspired design |
+| 💅 Glam Diva | A glamorous character-inspired design |
 
 *The available designs and themes may evolve as development continues.*
 
@@ -95,6 +99,9 @@ npm run build
 3. Click **Load unpacked**.
 4. Select the generated Chrome extension directory inside `.output/`.
 5. Open a supported website and try the extension.
+6. On other chat sites, open the popup and click **Pick messages** for that one site, or **Allow all sites** to have chats detected automatically.
+
+After rebuilding, reload the extension on that page and refresh any open chat tabs.
 
 ## 🏗️ Project Architecture
 
@@ -102,27 +109,31 @@ The extension is designed around a modular architecture:
 
 - **Popup UI:** Controls the extension and provides access to available themes.
 - **Content Scripts:** Connect the extension to supported websites.
-- **Site Adapters:** Identify incoming and outgoing messages on individual platforms.
+- **Site Adapters:** Identify incoming and outgoing messages on individual platforms. A dedicated adapter always takes priority.
+- **Generic Adapter:** Recognizes conversations on other sites, and does nothing when it is not confident.
+- **Message Picker:** Lets you point out messages on a page, and turns them into selectors saved for that site.
+- **Page Detector:** A small script that looks for a conversation on sites you have allowed, and loads the bubble engine only when it finds one.
 - **Bubble Renderer:** Applies character designs and visual decorations.
 - **Theme System:** Manages built-in bubble styles and their decoration configurations.
 - **Storage:** Saves user preferences locally.
 
-Each website can have its own adapter, making it easier to extend support without tightly coupling the extension to a particular platform.
+### Adding a platform
+
+1. Create `src/adapters/<platform>/` with a `SiteAdapter` that calls `registerAdapter`.
+2. Import it in `src/adapters/index.ts`.
+3. Add its addresses to `DEDICATED_MATCHES` in `src/adapters/matches.ts`.
+
+The bubble engine, themes, settings and popup need no changes.
 
 ## 🌐 Platform Support
 
-The project follows a Chrome-first approach.
+| Platform | Support |
+|---|---|
+| ChatGPT, Claude, Gemini | Dedicated adapter |
+| Telegram Web (K and A) | Dedicated adapter, text messages |
+| Other chat sites | Pick messages yourself, or generic detection after you allow access to all sites. Both are best effort. |
 
-**Current development focus:**
-- ChatGPT
-
-**Future integration targets:**
-- Claude
-- Gemini
-- WhatsApp Web
-- Telegram Web
-
-Additional platforms will require their own integrations and compatibility testing.
+WhatsApp Web, Discord, Messenger, Slack, Microsoft Copilot and Perplexity have no dedicated adapter yet. The picker cannot reach chats inside embedded frames, and cannot separate your messages from others' where a site draws both the same way.
 
 ## 🔒 Privacy
 
@@ -131,13 +142,15 @@ Expressive Chat Bubbles is designed with local-first functionality in mind.
 - No account registration is required.
 - User preferences are stored locally.
 - The extension is intended to modify message presentation, not collect conversation content.
+- Access to other websites is optional, and requested only when you ask for it in the popup. Picking messages needs access to that one site only.
+- For picked messages, only the site's address and page selectors are saved on your device, never message text.
 - No backend service is required for its core functionality.
 
 ## 📌 Project Status
 
 <badge>In Development</badge>
 
-Expressive Chat Bubbles is actively being developed. The current focus is improving message detection, bubble rendering, theme consistency, and compatibility with ChatGPT's dynamically rendered interface.
+Expressive Chat Bubbles is actively being developed. The current focus is improving message detection, bubble rendering, theme consistency, and compatibility with dynamically rendered chat interfaces.
 
 Some visual behaviors and website integrations are still being refined.
 

@@ -61,13 +61,14 @@
   /*
    * One character unit: ~1px at a typical bubble, limited by both the width and
    * the height so parts never outgrow a small bubble, and growing slowly with
-   * height so they stay in proportion on tall ones. Shapes set the min/max.
+   * height so they stay in proportion on tall ones. Shapes set the min/max, and
+   * --ecb-u-body: how many units tall the body must be to carry its parts.
    */
   --ecb-u: clamp(
     var(--ecb-u-min, 0.62px),
     min(
       calc(var(--ecb-cw) / 150),
-      calc(var(--ecb-ch) / 50),
+      calc(var(--ecb-ch) / var(--ecb-u-body, 50)),
       calc(1.15px + var(--ecb-ch) / 400)
     ),
     var(--ecb-u-max, 1.2px)

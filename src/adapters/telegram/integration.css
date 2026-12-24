@@ -1,0 +1,83 @@
+/*
+ * Telegram Web integration rules, for both Web K and Web A.
+ *
+ * Scoped to elements marked by the adapter. Font size, line height and width
+ * stay Telegram's: its timestamps float at the end of the text and are placed
+ * from those measurements, and people set their own text size in its settings.
+ */
+
+[data-ecb-site-bubble="true"] {
+  /* Telegram reads these for its own text; both apps' names are covered. */
+  --primary-text-color: currentColor;
+  --message-time-color: color-mix(in srgb, currentColor 72%, transparent);
+  --message-status-color: color-mix(in srgb, currentColor 72%, transparent);
+  --color-text: currentColor;
+  --color-text-meta: color-mix(in srgb, currentColor 72%, transparent);
+  --color-message-meta-own: color-mix(in srgb, currentColor 72%, transparent);
+
+  position: relative !important;
+  /* Confine the shadow overlay's negative z-index to this bubble. */
+  isolation: isolate;
+  box-sizing: border-box !important;
+
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+
+  padding: var(--ecb-site-pad-top) var(--ecb-site-pad-right)
+    var(--ecb-site-pad-bottom) var(--ecb-site-pad-left) !important;
+  /* Room for character art that extends above and below the bubble. */
+  margin-top: var(--ecb-site-margin-top, 0px) !important;
+  margin-bottom: var(--ecb-site-margin-bottom, 0px) !important;
+  min-width: var(--ecb-site-min-width, 0px) !important;
+  min-height: var(--ecb-site-min-height, 0px) !important;
+  overflow: visible !important;
+
+  color: var(--ecb-site-color) !important;
+  font-weight: var(--ecb-site-font-weight);
+  letter-spacing: var(--ecb-site-letter-spacing);
+}
+
+/* Links use Telegram's theme color, which can vanish on a character's color. */
+[data-ecb-site-bubble="true"] :is(.message, .text-content) a {
+  color: inherit !important;
+  text-decoration: underline;
+}
+
+/*
+ * Web K. The tail and gradient are separate elements. `visibility` matters:
+ * Telegram draws one gradient behind the whole chat, cut to the shape of each
+ * bubble, and leaves out bubbles whose own gradient piece is hidden this way.
+ */
+[data-ecb-site-bubble="true"] > :is(.bubble-gradient, .bubble-content-background) {
+  visibility: hidden !important;
+}
+
+[data-ecb-site-bubble="true"] > .bubble-tail {
+  display: none !important;
+}
+
+/* Web A. The tail is an inline SVG. */
+[data-ecb-site-bubble="true"] > .svg-appendix {
+  display: none !important;
+}
+
+/*
+ * Web A with a gradient theme paints the user's bubbles on one canvas behind
+ * the chat, which would show around the character. Hide it while the user's
+ * bubbles are decorated, and give the remaining native ones their flat color.
+ */
+.with-bubble-canvas:has([data-ecb-site-side="outgoing"]) > .bubble-canvas {
+  visibility: hidden !important;
+}
+
+.with-bubble-canvas:has([data-ecb-site-side="outgoing"])
+  .message-content:is(.has-solid-background, .has-background):not([data-ecb-site-bubble]) {
+  background-color: var(--background-color) !important;
+}
+
+.with-bubble-canvas:has([data-ecb-site-side="outgoing"])
+  .message-content:not([data-ecb-site-bubble])
+  .appendix-parts {
+  display: inline !important;
+}

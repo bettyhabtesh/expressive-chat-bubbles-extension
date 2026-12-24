@@ -47,7 +47,8 @@ export const sunnyStyle: BubbleStyle = {
       src: chickFace,
       alt: "",
       left: `calc(50% - ${u(37)})`,
-      top: u(-30.5),
+      // A very short message is round on top, so the head settles into it.
+      top: `calc(${u(-30.5)} + clamp(0px, (120px - var(--ecb-cw, 160px)) * 0.1, 6px))`,
       width: u(74),
       zIndex: 4,
       flipOnOutgoing: false,

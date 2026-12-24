@@ -1,0 +1,54 @@
+/*
+ * Integration rules for sites without an adapter of their own. They name no
+ * site-specific class, and apply only to elements marked as bubbles.
+ */
+
+[data-ecb-site-bubble="true"] {
+  position: relative !important;
+  /* Confine the shadow overlay's negative z-index to this bubble. */
+  isolation: isolate;
+  box-sizing: border-box !important;
+
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
+
+  padding: var(--ecb-site-pad-top) var(--ecb-site-pad-right)
+    var(--ecb-site-pad-bottom) var(--ecb-site-pad-left) !important;
+  /* Room for character art that extends above and below the bubble. */
+  margin-top: var(--ecb-site-margin-top, 0px) !important;
+  margin-bottom: var(--ecb-site-margin-bottom, 0px) !important;
+  width: fit-content !important;
+  min-width: var(--ecb-site-min-width, 0px) !important;
+  height: auto !important;
+  min-height: var(--ecb-site-min-height, 0px) !important;
+  overflow: visible !important;
+
+  color: var(--ecb-site-color) !important;
+  font-weight: var(--ecb-site-font-weight);
+  letter-spacing: var(--ecb-site-letter-spacing);
+  overflow-wrap: anywhere;
+}
+
+/* Width and alignment follow the site; text may still not outgrow its column. */
+[data-ecb-site-bubble="true"][data-ecb-site-side="incoming"] {
+  max-width: 100% !important;
+}
+
+/* Plain text takes the character's color. Code, links and buttons keep theirs. */
+[data-ecb-site-bubble="true"]
+  :is(div, p, span, li, ol, ul, h1, h2, h3, h4, h5, h6, blockquote, strong, em, del, th, td):not(
+    :is(pre, code, a, button) *,
+    /* The title bar of a code block. */
+    [data-ecb-site-bubble="true"] div:has(> pre) *
+  ) {
+  color: inherit !important;
+}
+
+[data-ecb-site-bubble="true"]::before,
+[data-ecb-site-bubble="true"]::after {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
